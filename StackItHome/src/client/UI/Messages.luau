@@ -14,6 +14,7 @@ local Config = require(Shared.Config)
 local Kit = require(script.Parent.Kit)
 local Banner = require(script.Parent.Banner)
 local State = require(script.Parent.Parent.State)
+local Sound = require(script.Parent.Parent.Sound)
 
 local Messages = {}
 
@@ -129,6 +130,7 @@ function Messages.start(ctx: Kit.Ctx)
 	State.on('Storm', function(ends: number, byName: string?)
 		if ends > workspace:GetServerTimeNow() then
 			shout('LOOT STORM!', Kit.Yellow)
+			Sound.play('Storm')
 			if byName then
 				toast(byName .. ' started a Loot Storm!', 'info')
 			end

@@ -19,7 +19,7 @@ spawn.Duration = 0
 spawn.Parent = Workspace
 
 local sky = roblox.Instance.new('Sky')
-sky.CelestialBodiesShown = false
+sky.CelestialBodiesShown = true -- stars over the moon base
 sky.Parent = game:GetService('Lighting')
 
 local parts, scripts = 0, 0

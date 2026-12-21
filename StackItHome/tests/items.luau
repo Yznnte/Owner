@@ -109,7 +109,7 @@ for _, key in Items.Order do
 		end
 	end
 end
-check(ItemModels.build("Pig", "N") ~= ItemModels.build("Pig", "N"), "build must return clones")
+check(ItemModels.build("1_5", "N") ~= ItemModels.build("1_5", "N"), "build must return clones")
 
 for _, message in failures do
 	print("FAIL " .. message)
