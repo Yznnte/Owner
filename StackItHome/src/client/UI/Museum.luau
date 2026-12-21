@@ -32,11 +32,11 @@ local function card(row: Instance, key: string, width: number, shelf: Economy.Sh
 	Kit.paint(c, shelf.V)
 	local item = Items.List[key]
 	Kit.picture(c, key, shelf.V, { Position = UDim2.fromOffset(3, 2), Size = UDim2.new(1, -6, 0, 46) })
-	Kit.label(c, item.Name, 12, {
+	Kit.label(c, item.Name, 14, {
 		Position = UDim2.fromOffset(2, 48), Size = UDim2.new(1, -4, 0, 24), Font = Kit.Body,
 	})
 	local level = Economy.shelfLevel(shelf.N)
-	Kit.label(c, string.rep('★', level) .. string.rep('☆', #Config.Museum.Levels - level), 13, {
+	Kit.label(c, string.rep('★', level) .. string.rep('☆', #Config.Museum.Levels - level), 14, {
 		Position = UDim2.fromOffset(2, 71), Size = UDim2.new(1, -4, 0, 15), TextColor3 = Color3.fromRGB(230, 130, 0),
 		Font = Kit.Body,
 	})

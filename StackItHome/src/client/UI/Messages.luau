@@ -33,7 +33,7 @@ function Messages.start(ctx: Kit.Ctx)
 		local scale = screen.AbsoluteSize.Y / math.max(1, ctx.size().Y)
 		top = if guided then math.max(50, 138 / math.max(0.1, scale)) else 50
 		toasts.Position = UDim2.new(0.5, 0, 0, top)
-		toasts.Size = UDim2.fromOffset(math.clamp(ctx.size().X - 480, 360, 440), MAX_TOASTS * 44)
+		toasts.Size = UDim2.fromOffset(math.clamp(ctx.size().X - 500, 340, 440), MAX_TOASTS * 44)
 	end
 	ctx.onResize(place)
 	State.on('GuideText', function(text: string?)

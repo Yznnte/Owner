@@ -37,7 +37,7 @@ end
 local function chip(parent: Instance, order: number, width: number, top: string, bottom: string)
 	local c = Kit.card(parent, { LayoutOrder = order, Size = UDim2.fromOffset(width, 46), BackgroundColor3 = Kit.Soft }, 10)
 	Kit.label(c, top, 22, { Position = UDim2.fromOffset(4, 1), Size = UDim2.new(1, -8, 0, 27) })
-	Kit.label(c, bottom, 12, { Position = UDim2.fromOffset(4, 28), Size = UDim2.new(1, -8, 0, 15), Font = Kit.Body })
+	Kit.label(c, bottom, 14, { Position = UDim2.fromOffset(4, 28), Size = UDim2.new(1, -8, 0, 15), Font = Kit.Body })
 end
 
 function Banner.start(ctx: Kit.Ctx)
@@ -144,7 +144,7 @@ function Banner.start(ctx: Kit.Ctx)
 				Kit.label(c, 'NEW!', 17, {
 					Position = UDim2.fromOffset(2, 1), Size = UDim2.new(1, -4, 0, 20), TextColor3 = Kit.Gift,
 				})
-				Kit.label(c, Items.List[key].Name, 13, {
+				Kit.label(c, Items.List[key].Name, 14, {
 					Position = UDim2.fromOffset(3, 70), Size = UDim2.new(1, -6, 0, 22), Font = Kit.Body,
 				})
 			end

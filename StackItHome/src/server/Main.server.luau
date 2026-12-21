@@ -166,6 +166,7 @@ local function join(player: Player)
 	end
 	Shop.loadPasses(s)
 	Plots.announce(s.Plot)
+	task.spawn(Social.meet, s)
 	if not saves and not RunService:IsStudio() then
 		task.delay(6, Session.toast, s, 'Saving does not work right now. Please rejoin later.', 'bad')
 	end
@@ -180,6 +181,7 @@ local function leave(player: Player)
 	s.Gone = true
 	Carry.lost(s)
 	Session.All[player.UserId] = nil
+	Social.part(s)
 	Plots.free(s)
 	if s.Saves then
 		s.P.LastSeen = os.time()
@@ -231,10 +233,12 @@ RunService.Heartbeat:Connect(function(dt)
 		slow = 0
 		for _, s in Session.All do
 			if s.Ready then
-				local income = Economy.income(s.P)
+				local income = Economy.income(s.P, s.Friends)
 				s.P.Cash += income * seconds
 				s.P.Played += seconds
 				Session.send(s, 'Cash', s.P.Cash, income)
+				-- other clients show their bonk button only for players who can really be bonked
+				s.Player:SetAttribute('CanBonk', s.P.Bonk and s.P.Played >= Config.Bonk.Protect)
 				local stats = s.Player:FindFirstChild('leaderstats')
 				if stats then
 					(stats :: any).Cash.Value = Economy.short(s.P.Cash);

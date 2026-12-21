@@ -21,15 +21,16 @@ Items.Order = {} :: { string }
 
 for zone, drafts in { Farm, Toy, Candy, Ice, Moon } do
 	for slot, draft in drafts do
-		Items.List[draft.Key] = {
-			Key = draft.Key,
+		local key = zone .. '_' .. slot -- the same key as Economy.key and the saved museum
+		Items.List[key] = {
+			Key = key,
 			Name = draft.Name,
 			Zone = zone,
 			Slot = slot,
 			Height = draft.Height,
 			Parts = draft.Parts,
 		}
-		table.insert(Items.Order, draft.Key)
+		table.insert(Items.Order, key)
 	end
 end
 

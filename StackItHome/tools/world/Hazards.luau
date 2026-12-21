@@ -42,11 +42,18 @@ end
 local function fan(m: any, x: number, y: number, z: number, dir: number)
 	Kit.post(m, x, y - 14, z, 1.6, 14, { 92, 100, 132 })
 	local head = CF.new(x, y + 2, z)
-	Kit.part(m, V3.new(2, 10, 10), head * CF.new(-dir * 0.4, 0, 0), { 60, 140, 224 }, { shape = 'Cylinder', shadow = true })
+	Kit.part(
+		m,
+		V3.new(2, 10, 10),
+		head * CF.new(-dir * 0.4, 0, 0),
+		{ 60, 140, 224 },
+		{ shape = 'Cylinder', shadow = true }
+	)
 	Kit.part(m, V3.new(0.4, 8.6, 8.6), head * CF.new(dir * 0.75, 0, 0), { 214, 236, 250 }, { shape = 'Cylinder' })
 	for k = 0, 2 do
 		local b = head * CF.new(dir * 1.1, 0, 0) * CF.Angles(k * math.pi * 2 / 3, 0, 0)
-		Kit.part(m, V3.new(0.3, 3.8, 1.8), b * CF.new(0, 2, 0), { 255, 130, 60 })
+		local blade = Kit.part(m, V3.new(0.3, 3.8, 1.8), b * CF.new(0, 2, 0), { 255, 130, 60 })
+		Kit.spin(blade, b.Position, 9 * dir)
 	end
 	Kit.part(m, V3.new(1, 2.2, 2.2), head * CF.new(dir * 1.3, 0, 0), { 250, 244, 232 }, { shape = 'Ball' })
 end
@@ -60,7 +67,13 @@ local function wind(m: any, h: Config.Hazard)
 	for k = 0, n - 1 do
 		local x = (h.X0 + h.X1) / 2 + (k - (n - 1) / 2) * 7.4
 		for _, s in { -1, 1 } do
-			Kit.part(m, V3.new(1.2, 0.1, 5), CF.new(x, 0.08, cz + s * 1.75) * CF.Angles(0, dir * s * math.rad(45), 0), { 66, 150, 232 }, { shadow = false })
+			Kit.part(
+				m,
+				V3.new(1.2, 0.1, 5),
+				CF.new(x, 0.08, cz + s * 1.75) * CF.Angles(0, dir * s * math.rad(45), 0),
+				{ 66, 150, 232 },
+				{ shadow = false }
+			)
 		end
 	end
 	-- the fan stands upwind, beside the deck or the road
@@ -70,7 +83,13 @@ local function wind(m: any, h: Config.Hazard)
 	for k = 1, 3 do
 		local x = -dir * reach + dir * (4 + (k * 37 % 19))
 		local z = h.Z0 + d * ((k * 0.31) % 1)
-		Kit.part(m, V3.new(5, 0.18, 0.18), CF.new(x, 2.4 + (k % 3) * 2.2, z), { 244, 250, 255 }, { transp = 0.35, shadow = false })
+		Kit.part(
+			m,
+			V3.new(5, 0.18, 0.18),
+			CF.new(x, 2.4 + (k % 3) * 2.2, z),
+			{ 244, 250, 255 },
+			{ transp = 0.35, shadow = false }
+		)
 	end
 end
 

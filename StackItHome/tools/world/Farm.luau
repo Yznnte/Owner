@@ -55,10 +55,10 @@ local function windmill(m: any, x: number, z: number)
 	Kit.rod(w, V3.new(x - 2, 34, z - 4), hub - V3.new(0, 0, 1), 2.4, ROOF)
 	for i = 0, 3 do
 		local arm = CF.new(hub) * CF.Angles(0, 0, math.rad(20 + i * 90))
-		Kit.part(w, V3.new(0.9, 22, 0.6), arm * CF.new(0, 11, -0.6), ROOF)
-		Kit.part(w, V3.new(5.4, 16, 0.3), arm * CF.new(2.8, 12.5, -0.5), TRIM)
+		Kit.spin(Kit.part(w, V3.new(0.9, 22, 0.6), arm * CF.new(0, 11, -0.6), ROOF), hub, 0.6)
+		Kit.spin(Kit.part(w, V3.new(5.4, 16, 0.3), arm * CF.new(2.8, 12.5, -0.5), TRIM), hub, 0.6)
 		for k = 0, 2 do
-			Kit.part(w, V3.new(5.4, 0.5, 0.4), arm * CF.new(2.8, 7 + k * 5.5, -0.6), RED)
+			Kit.spin(Kit.part(w, V3.new(5.4, 0.5, 0.4), arm * CF.new(2.8, 7 + k * 5.5, -0.6), RED), hub, 0.6)
 		end
 	end
 	Kit.ball(w, hub.X, hub.Y, hub.Z - 1.2, 3.4, RED)
@@ -108,6 +108,13 @@ return function(m: any, z0: number, z1: number, rng: Kit.Rng)
 		local s = if k % 2 == 0 then 1 else -1
 		local x, z = s * rng(50, 57), z0 + k * 14
 		Kit.post(m, x, 0, z, 0.3, 1.2, LEAF)
-		Kit.ball(m, x, 1.5, z, 1.4, if k % 3 == 0 then { 255, 110, 130 } elseif k % 3 == 1 then { 255, 226, 80 } else { 250, 248, 240 })
+		Kit.ball(
+			m,
+			x,
+			1.5,
+			z,
+			1.4,
+			if k % 3 == 0 then { 255, 110, 130 } elseif k % 3 == 1 then { 255, 226, 80 } else { 250, 248, 240 }
+		)
 	end
 end

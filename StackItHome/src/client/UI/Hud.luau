@@ -4,10 +4,14 @@
     @description: Top left: cash (counts up) with income, and the own stack with its balance meter.
 ]=]
 
+local ReplicatedStorage = game:GetService('ReplicatedStorage')
 local RunService = game:GetService('RunService')
+local SocialService = game:GetService('SocialService')
 
+local Config = require(ReplicatedStorage:WaitForChild('Stack', 30).Config)
 local Kit = require(script.Parent.Kit)
 local State = require(script.Parent.Parent.State)
+local Progress = require(script.Parent.Progress)
 local Towers = require(script.Parent.Parent.Towers)
 
 local Hud = {}
@@ -52,6 +56,25 @@ function Hud.start(ctx: Kit.Ctx)
 		Position = UDim2.new(1 / 1.2, -1, 0, 0), Size = UDim2.new(0, 3, 1, 0), BackgroundTransparency = 0,
 		BackgroundColor3 = Kit.Ink, ZIndex = 2,
 	})
+
+	-- friends make everybody richer; the button waits until the player knows the game
+	local invite, inviteText = Kit.textButton(root, Kit.Balance, '👥 Invite', 20, {
+		Name = 'Invite', Position = UDim2.fromOffset(10, 164), Size = UDim2.fromOffset(150, 38), Visible = false,
+	}, function()
+		task.spawn(pcall, function()
+			if SocialService:CanSendGameInviteAsync(State.Me) then
+				SocialService:PromptGameInvite(State.Me)
+			end
+		end)
+	end)
+	local function friends()
+		local view = State.View
+		local bonus = Config.Friends.Bonus * 100 * math.min(view and view.Friends or 0, Config.Friends.Max)
+		inviteText.Text = if bonus > 0 then `👥 Friends +{math.floor(bonus + 0.5)}%` else '👥 Invite +10%'
+		invite.Visible = Progress.deliveries() >= 2
+	end
+	State.on('Sync', friends)
+	Progress.onChange(friends)
 
 	local shown, target, lastText, lastCount = 0, 0, '', 0
 	local synced = false

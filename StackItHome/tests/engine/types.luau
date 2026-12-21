@@ -107,7 +107,11 @@ end)
 function T.fromLune(v)
 	if typeof(v) == 'EnumItem' then
 		local e, i = string.match(tostring(v), '^Enum%.([%w_]+)%.([%w_]+)$')
-		return e and T.Enum[e][i] or nil
+		-- the database knows a few enums the API dump does not
+		local ok, item = pcall(function()
+			return T.Enum[e][i]
+		end)
+		return ok and item or nil
 	end
 	return v
 end

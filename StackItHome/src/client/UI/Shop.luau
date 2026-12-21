@@ -43,12 +43,12 @@ local function build(body: ScrollingFrame, width: number)
 	Kit.list(body, false, 8)
 	Kit.pad(body, 3)
 	for i, offer in offers() do
-		local row = Kit.card(body, { LayoutOrder = i, Size = UDim2.fromOffset(width - 6, 78), BackgroundColor3 = Kit.Soft })
+		local row = Kit.card(body, { LayoutOrder = i, Size = UDim2.fromOffset(width - 6, 68), BackgroundColor3 = Kit.Soft })
 		Kit.label(row, offer.name, 22, {
-			Position = UDim2.fromOffset(12, 6), Size = UDim2.new(1, -150, 0, 26), TextXAlignment = Enum.TextXAlignment.Left,
+			Position = UDim2.fromOffset(12, 5), Size = UDim2.new(1, -150, 0, 26), TextXAlignment = Enum.TextXAlignment.Left,
 		})
 		Kit.label(row, offer.text, 16, {
-			Position = UDim2.fromOffset(12, 34), Size = UDim2.new(1, -150, 0, 38), Font = Kit.Body,
+			Position = UDim2.fromOffset(12, 32), Size = UDim2.new(1, -150, 0, 32), Font = Kit.Body,
 			TextXAlignment = Enum.TextXAlignment.Left,
 		})
 		local view = State.View
@@ -70,6 +70,6 @@ local function stamp(): string
 	return `{passes.Steady} {passes.VIP} {passes.Night}`
 end
 
-Shop.def = { Name = 'Shop', Title = 'Shop', Color = Kit.Shop, Height = 340, Build = build, Stamp = stamp }
+Shop.def = { Name = 'Shop', Title = 'Shop', Color = Kit.Shop, Height = 388, Build = build, Stamp = stamp }
 
 return Shop

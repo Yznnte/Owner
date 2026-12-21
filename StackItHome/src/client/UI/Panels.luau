@@ -22,7 +22,7 @@ export type Def = {
 
 local Panels = {}
 
-local WIDTH = 640
+local WIDTH = 720
 local current: string? = nil
 local defs: { [string]: Def } = {}
 local dim: ScreenGui

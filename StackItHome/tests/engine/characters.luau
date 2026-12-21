@@ -49,20 +49,20 @@ local function spawnPoint(server)
 end
 
 local function buildCharacter(server, player)
-	local model = Core.create('Model', server.ctx)
+	local model = Core.create('Model', server)
 	model.name = player.name
 	model.ext.ownerId = player.ext.userId
 	local at = CFrame.new(spawnPoint(server) + Vector3.new(0, 3, 0))
-	local root = new(server.ctx, 'Part', 'HumanoidRootPart', model, {
+	local root = new(server, 'Part', 'HumanoidRootPart', model, {
 		Size = Vector3.new(2, 2, 1), CFrame = at, Transparency = 1,
 	})
 	for _, limb in LIMBS do
-		new(server.ctx, 'Part', limb[1], model, { Size = limb[2], CFrame = at * CFrame.new(limb[3]), CanCollide = false })
+		new(server, 'Part', limb[1], model, { Size = limb[2], CFrame = at * CFrame.new(limb[3]), CanCollide = false })
 	end
-	local hum = new(server.ctx, 'Humanoid', 'Humanoid', model, {
+	local hum = new(server, 'Humanoid', 'Humanoid', model, {
 		HipHeight = 2, RigType = T.Enum.HumanoidRigType.R15, DisplayName = player.props.DisplayName,
 	})
-	new(server.ctx, 'Animator', 'Animator', hum)
+	new(server, 'Animator', 'Animator', hum)
 	model.props.PrimaryPart = root.proxy
 	return model, hum, root
 end
@@ -87,6 +87,7 @@ function C.loadCharacter(server, player)
 	local model, hum = buildCharacter(server, player)
 	Core.setParent(model, server.workspace)
 	Core.set(player, 'Character', model.proxy)
+	C.follow(hum) -- every character obeys gravity, walking or not
 	fire(player, 'CharacterAdded', model.proxy)
 	for ctx, t in player.twins or {} do
 		local m = Core.translate(model.proxy, ctx)
@@ -98,7 +99,7 @@ function C.loadCharacter(server, player)
 	fire(player, 'CharacterAppearanceLoaded', model.proxy)
 	Core.signal(hum, 'Died')
 	hum.signals.Died.proxy:Once(function()
-		S.after(server.players.props.RespawnTime or 5, server.ctx, function()
+		S.after(server.players.props.RespawnTime or 5, server, function()
 			if not player.destroyed and player.props.Character == model.proxy then
 				C.loadCharacter(server, player)
 			end
@@ -135,6 +136,10 @@ end
 
 local moving = {} -- [humanoid data] = true
 C.moving = moving
+
+function C.follow(serverHumanoid)
+	C.track(driver(serverHumanoid))
+end
 
 function C.reset()
 	table.clear(moving)
@@ -179,6 +184,24 @@ local function step(h, dt)
 	local pos = cf.Position
 	local stuck = root.props.Anchored or e.dead
 	local speed = Core.read(h, 'WalkSpeed')
+	local source = h.source
+	-- a script that writes the velocity (a throw) is taken over
+	local wrote = root.props.AssemblyLinearVelocity
+	if wrote and wrote ~= e.lastVel then
+		e.vy = wrote.Y
+		e.fling = Vector3.new(wrote.X, 0, wrote.Z)
+		e.lastVel = wrote
+	end
+	if e.wantJump and Core.read(h, 'Sit') then
+		Core.set(h, 'Sit', false)
+		if source then
+			Core.set(source, 'Sit', false)
+		end
+		e.wantJump = false
+	end
+	if Core.read(h, 'Sit') then
+		stuck = true -- a sitting player does not walk until it jumps off
+	end
 	local dir, finished = ZERO, nil
 	if not stuck then
 		local target = e.scripted or e.target
@@ -225,10 +248,17 @@ local function step(h, dt)
 		end
 	end
 	e.vy = vy
+	local fling = e.fling
+	if fling and (not grounded or vy > 0) then
+		pos += fling * dt
+	else
+		e.fling = nil
+		fling = nil
+	end
 	pos = Vector3.new(pos.X, y, pos.Z)
 
-	local vel = dir * speed + Vector3.new(0, vy, 0)
-	local source = h.source
+	local vel = dir * speed + (fling or ZERO) + Vector3.new(0, vy, 0)
+	e.lastVel = vel
 	local srcRoot = root.source
 	if root.props.AssemblyLinearVelocity ~= vel then
 		Core.set(root, 'AssemblyLinearVelocity', vel)

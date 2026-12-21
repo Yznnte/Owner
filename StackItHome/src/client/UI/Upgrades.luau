@@ -68,7 +68,9 @@ function Upgrades.start(ctx: Kit.Ctx)
 		}, function()
 			tap(track)
 		end)
-		Kit.label(button, info.Icon, 34, { Position = UDim2.fromOffset(4, 8), Size = UDim2.fromOffset(42, 40) })
+		-- a white badge: the emoji must read on blue, orange and purple
+		local badge = Kit.card(button, { Position = UDim2.fromOffset(6, 7), Size = UDim2.fromOffset(38, 38) }, 19)
+		Kit.label(badge, info.Icon, 27, { Position = UDim2.fromOffset(3, 3), Size = UDim2.new(1, -6, 1, -6) })
 		local name = Kit.label(button, info.Name, 21, {
 			Position = UDim2.fromOffset(48, 6), Size = UDim2.new(1, -56, 0, 24), TextXAlignment = Enum.TextXAlignment.Left,
 		})

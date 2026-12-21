@@ -6,6 +6,7 @@
 ]=]
 
 local Kit = require('./Kit')
+local Loot = require('./Loot')
 local Plaza = require('./Plaza')
 local Plots = require('./Plots')
 local Zones = require('./Zones')
@@ -23,6 +24,7 @@ local function build(): any
 	Connectors.build(world, rng)
 	Boards.build(world)
 	Scenery.build(world, rng)
+	Loot.keepClear(world)
 	return world
 end
 

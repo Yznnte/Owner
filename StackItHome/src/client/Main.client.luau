@@ -4,7 +4,7 @@
     @description: Starts every client module. One broken module must not take the others down.
 ]=]
 
-local MODULES = { 'Fx', 'Sound', 'LootView', 'Towers', 'Walk', 'Ride', 'Stands', 'Hazards', 'UI', 'Guide' }
+local MODULES = { 'Fx', 'Sound', 'LootView', 'Towers', 'Walk', 'Ride', 'Stands', 'Hazards', 'Mood', 'UI', 'Guide' }
 
 for _, name in MODULES do
 	local ok, err = pcall(function()

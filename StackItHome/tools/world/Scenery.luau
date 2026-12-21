@@ -22,8 +22,8 @@ function Scenery.build(world: any, rng: Kit.Rng)
 		local s = if k % 2 == 0 then 1 else -1
 		Kit.cloud(m, s * rng(135, 250), rng(34, 95), -120 + k * (endZ + 180) / 9, rng(14, 26), rng)
 	end
-	for k = -1, 1 do
-		Kit.cloud(m, k * 90 + rng(-20, 20), rng(45, 80), -250 - rng(0, 40), rng(18, 28), rng)
+	for k = -1, 0 do
+		Kit.cloud(m, k * 90 + 45 + rng(-20, 20), rng(45, 80), -250 - rng(0, 40), rng(18, 28), rng)
 	end
 end
 

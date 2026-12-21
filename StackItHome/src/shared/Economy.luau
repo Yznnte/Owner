@@ -123,8 +123,9 @@ function Economy.rowComplete(p: Profile, zone: number): boolean
 	return true
 end
 
-function Economy.multiplier(p: Profile): number
-	local m = 1
+--[=[ @public method multiplier: museum rows, friends on this server, rebirths ]=]
+function Economy.multiplier(p: Profile, friends: number?): number
+	local m = 1 + Config.Friends.Bonus * math.min(friends or 0, Config.Friends.Max)
 	for zone = 1, #Config.Zones do
 		if Economy.rowComplete(p, zone) then
 			m += Config.Museum.RowBonus
@@ -134,13 +135,13 @@ function Economy.multiplier(p: Profile): number
 end
 
 --[=[ @public method income: cash per second of the whole museum. Shiny exhibits count half their extra value ]=]
-function Economy.income(p: Profile): number
+function Economy.income(p: Profile, friends: number?): number
 	local sum = 0
 	for key, shelf in p.Museum do
 		local extra = ((VariantMult[shelf.V] or 1) - 1) * 0.5
 		sum += Economy.itemValue(key, 'N') * (1 + extra) * Economy.shelfLevel(shelf.N)
 	end
-	return sum * Config.Museum.Rate * Economy.multiplier(p)
+	return sum * Config.Museum.Rate * Economy.multiplier(p, friends)
 end
 
 function Economy.offline(p: Profile, now: number, night: boolean): number
@@ -156,7 +157,7 @@ end
 export type Pay = { Total: number, Base: number, StackMult: number, New: { string }, Wanted: number }
 
 --[=[ @public method pay: what this stack is worth. Does not change the profile. ]=]
-function Economy.pay(p: Profile, stack: { Entry }, wanted: string?, rider: boolean): Pay
+function Economy.pay(p: Profile, stack: { Entry }, wanted: string?, rider: boolean, friends: number?): Pay
 	local base, hits = 0, 0
 	local new: { string } = {}
 	local seen: { [string]: boolean } = {}
@@ -177,13 +178,13 @@ function Economy.pay(p: Profile, stack: { Entry }, wanted: string?, rider: boole
 		mult += Config.Ride.Bonus
 	end
 	return {
-		Total = math.floor(base * mult * Economy.multiplier(p) + 0.5), Base = base, StackMult = mult, New = new, Wanted = hits,
+		Total = math.floor(base * mult * Economy.multiplier(p, friends) + 0.5), Base = base, StackMult = mult, New = new, Wanted = hits,
 	}
 end
 
 --[=[ @public method deliver: books a stack into the profile ]=]
-function Economy.deliver(p: Profile, stack: { Entry }, wanted: string?, rider: boolean): Pay
-	local pay = Economy.pay(p, stack, wanted, rider)
+function Economy.deliver(p: Profile, stack: { Entry }, wanted: string?, rider: boolean, friends: number?): Pay
+	local pay = Economy.pay(p, stack, wanted, rider, friends)
 	for _, e in stack do
 		local shelf = p.Museum[e.K]
 		if not shelf then

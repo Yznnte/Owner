@@ -52,7 +52,7 @@ function Side.start(ctx: Kit.Ctx, entries: { Entry })
 		end)
 	end
 
-	local claimed = 0 -- DailyAt that was already tapped
+	local claimed = -1 -- DailyAt that was already tapped (0 = a new player's first gift)
 	local gift: TextButton
 	gift = iconButton(column, 'Gift', '🎁', Kit.Gift, 0, function()
 		claimed = State.View and State.View.DailyAt or 0

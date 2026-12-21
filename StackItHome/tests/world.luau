@@ -53,10 +53,23 @@ local function aabb(p)
 	return lo, hi
 end
 
+-- reading Instance properties is slow in Lune, so they are read once
 local boxes = {}
 for _, p in parts do
 	local lo, hi = aabb(p)
-	table.insert(boxes, { part = p, lo = lo, hi = hi })
+	table.insert(boxes, {
+		part = p,
+		lo = lo,
+		hi = hi,
+		cf = p.CFrame,
+		sx = p.Size.X / 2,
+		sz = p.Size.Z / 2,
+		block = p.ClassName == 'Part' and p.Shape == roblox.Enum.PartType.Block,
+		name = p.Name,
+		collide = p.CanCollide,
+		query = p.CanQuery,
+		clear = p.Transparency >= 1,
+	})
 end
 
 -- is (x, z) inside the footprint of an upright part
@@ -64,10 +77,9 @@ local function covers(b, x, z)
 	if x < b.lo.X - 1e-3 or x > b.hi.X + 1e-3 or z < b.lo.Z - 1e-3 or z > b.hi.Z + 1e-3 then
 		return false
 	end
-	local p = b.part
-	if p.ClassName == 'Part' and p.Shape == roblox.Enum.PartType.Block then
-		local l = p.CFrame:PointToObjectSpace(V3.new(x, p.CFrame.Position.Y, z))
-		return math.abs(l.X) <= p.Size.X / 2 + 1e-3 and math.abs(l.Z) <= p.Size.Z / 2 + 1e-3
+	if b.block then
+		local l = b.cf:PointToObjectSpace(V3.new(x, b.cf.Position.Y, z))
+		return math.abs(l.X) <= b.sx + 1e-3 and math.abs(l.Z) <= b.sz + 1e-3
 	end
 	return true
 end
@@ -100,7 +112,10 @@ for i = 1, Config.Plots do
 	check(sign.Gui.Label.ClassName == 'TextLabel', 'sign label')
 	check(spawn.Transparency == 1 and not spawn.CanCollide, 'spawn invisible')
 	check(math.abs(math.min(pad.Size.Y, pad.Size.Z) - 18) < 1e-3, 'pad radius 9')
-	check(math.abs(V3.new(pad.CFrame.Position.X, 0, pad.CFrame.Position.Z).Magnitude - Config.PlotRadius) < 0.01, 'pad distance')
+	check(
+		math.abs(V3.new(pad.CFrame.Position.X, 0, pad.CFrame.Position.Z).Magnitude - Config.PlotRadius) < 0.01,
+		'pad distance'
+	)
 	local toCentre = V3.new(-pad.CFrame.Position.X, 0, -pad.CFrame.Position.Z).Unit
 	check(spawn.CFrame.LookVector:Dot(toCentre) > 0.999, `plot {i} faces the plaza`)
 
@@ -109,7 +124,10 @@ for i = 1, Config.Plots do
 		local s = plot:FindFirstChild('Shelf_' .. key)
 		check(s ~= nil, `plot {i} shelf {key}`)
 		if s then
-			check(s.Anchored and not s.CanCollide and s.Transparency == 1 and math.abs(s.Size.X - 0.2) < 1e-3, 'shelf part')
+			check(
+				s.Anchored and not s.CanCollide and s.Transparency == 1 and math.abs(s.Size.X - 0.2) < 1e-3,
+				'shelf part'
+			)
 			check(s.CFrame.LookVector:Dot(toCentre) > 0.999, 'shelf faces the plaza')
 			table.insert(shelves, s)
 		end
@@ -181,8 +199,8 @@ end
 -- GROUND ------------------------------------------------------------------------------------------
 local solid = {}
 for _, b in boxes do
-	local n = b.part.Name
-	if b.part.CanCollide and n ~= 'Wall' and n ~= 'Door' then
+	local n = b.name
+	if b.collide and n ~= 'Wall' and n ~= 'Door' then
 		table.insert(solid, b)
 	end
 end
@@ -238,7 +256,7 @@ for z = Config.Zones[1].Z0, last, 4 do
 		if not pit or math.abs(x) <= pit.Width / 2 then
 			flatGround(x, z, 'zone')
 		else
-			check(not groundAt(x, z), `pit is filled at ({x}, {z})`)
+			check(not groundAt(x, z), `pit is filled at ({x}, {z}) `)
 		end
 	end
 end
@@ -252,7 +270,7 @@ end
 for _, br in Config.Bridges do
 	for _, b in solid do
 		if b.hi.Y > Config.PitY and b.hi.Y < -0.5 and b.lo.Z < br.Z1 - 2 and b.hi.Z > br.Z0 + 2 then
-			check(b.part.Name ~= 'PitFloor', 'pit floor above PitY')
+			check(b.name ~= 'PitFloor' and b.name ~= 'River', 'pit floor above PitY')
 		end
 	end
 end
@@ -266,7 +284,7 @@ for i, zone in Config.Zones do
 		for z = zone.Z0 + 1, zone.Z1 - 1, 2 do
 			total += 1
 			for _, b in boxes do
-				if b.hi.Y > 0.6 and b.lo.Y < 6 and b.part.Transparency < 1 and covers(b, x, z) then
+				if b.hi.Y > 0.6 and b.lo.Y < 6 and not b.clear and covers(b, x, z) then
 					busy += 1
 					break
 				end
@@ -280,7 +298,7 @@ end
 -- invisible walls along the sides and the far end
 local function walled(x, z)
 	for _, b in boxes do
-		if b.part.CanCollide and (b.part.Name == 'Wall' or b.part.Name == 'Door') and b.hi.Y >= 12 and covers(b, x, z) then
+		if b.collide and (b.name == 'Wall' or b.name == 'Door') and b.hi.Y >= 12 and covers(b, x, z) then
 			return true
 		end
 	end
@@ -318,7 +336,10 @@ for i, h in Config.Hazards do
 	local area = child(m, 'Area')
 	local lo, hi = aabb(area)
 	check(
-		math.abs(lo.X - h.X0) < 0.01 and math.abs(hi.X - h.X1) < 0.01 and math.abs(lo.Z - h.Z0) < 0.01 and math.abs(hi.Z - h.Z1) < 0.01,
+		math.abs(lo.X - h.X0) < 0.01
+			and math.abs(hi.X - h.X1) < 0.01
+			and math.abs(lo.Z - h.Z0) < 0.01
+			and math.abs(hi.Z - h.Z1) < 0.01,
 		`hazard {i} not at its Config box`
 	)
 	check(#m:GetChildren() > 1, `hazard {i} has a picture`)
@@ -330,9 +351,62 @@ for i, br in Config.Bridges do
 	local deck = child(child(hazards, 'Bridge' .. i), 'Deck')
 	local lo, hi = aabb(deck)
 	check(deck.CanCollide and math.abs(hi.Y) < 1e-4, 'deck top at 0')
-	check(math.abs(hi.X - lo.X - br.Width) < 0.01 and math.abs(lo.Z - br.Z0) < 0.01 and math.abs(hi.Z - br.Z1) < 0.01, `bridge {i} size`)
+	check(
+		math.abs(hi.X - lo.X - br.Width) < 0.01 and math.abs(lo.Z - br.Z0) < 0.01 and math.abs(hi.Z - br.Z1) < 0.01,
+		`bridge {i} size`
+	)
 	check(child(hazards, 'Pit' .. i) ~= nil, 'pit')
 end
+
+-- LOOT SPOTS: the server's ray must see every prop that loot could end up inside
+local function lootArea(x, z)
+	if math.sqrt(x * x + z * z) <= Config.PlazaLoot.Radius then
+		return true
+	end
+	for _, zone in Config.Zones do
+		if math.abs(x) <= Config.LootX and z >= zone.Z0 + 5 and z <= zone.Z1 - 5 then
+			return true
+		end
+	end
+	return false
+end
+for _, b in boxes do
+	if not b.clear and not b.query and b.hi.Y > 0.6 and b.lo.Y < 5 then
+		local mx, mz = (b.lo.X + b.hi.X) / 2, (b.lo.Z + b.hi.Z) / 2
+		check(not lootArea(mx, mz), `loot can lie inside {b.part:GetFullName()}`)
+	end
+end
+-- and the ground itself must not stop loot from spawning
+local function free(x, z)
+	for _, b in boxes do
+		if b.query and b.hi.Y > 0.6 and b.lo.Y < 60 and covers(b, x, z) then
+			return false
+		end
+	end
+	return true
+end
+local open, total = 0, 0
+for x = -60, 60, 4 do
+	for z = -60, 60, 4 do
+		if x * x + z * z <= Config.PlazaLoot.Radius ^ 2 then
+			total += 1
+			open += if free(x, z) then 1 else 0
+		end
+	end
+end
+check(open / total > 0.95, `plaza loot spots free: {open}/{total}`)
+
+-- MOVING PARTS ------------------------------------------------------------------------------------
+local spinners = 0
+for _, p in parts do
+	if p:GetAttribute('Spin') then
+		spinners += 1
+		local hub = p.CFrame * p.PivotOffset
+		check((hub.Position - p.CFrame.Position).Magnitude < 20, 'spin pivot')
+	end
+end
+check(spinners > 0, 'fans spin')
+check(world:FindFirstChild('River', true) ~= nil, 'River part')
 
 -- same map every run, and it can be saved
 local function fingerprint(w)

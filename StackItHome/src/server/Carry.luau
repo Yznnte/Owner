@@ -64,7 +64,7 @@ function Carry.bank(s: Session.Session)
 	local p = s.P
 	local rider = if s.Rider then Session.All[s.Rider] else nil
 	local best = p.Best
-	local pay = Economy.deliver(p, entries, Carry.Wanted, rider ~= nil)
+	local pay = Economy.deliver(p, entries, Carry.Wanted, rider ~= nil, s.Friends)
 	s.Stack = {}
 	Balance.reset(s.Sim)
 	s.NextPick = os.clock() + 0.5

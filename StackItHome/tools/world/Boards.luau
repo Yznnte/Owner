@@ -20,7 +20,17 @@ local function board(folder: any, name: string, x: number, z: number, color: Kit
 	Kit.part(folder, V3.new(22, 14, 1.2), base * CF.new(0, 12.5, 0.8), color, { collide = true, shadow = true })
 	local p = Kit.part(folder, V3.new(20, 12, 0.4), base * CF.new(0, 12.5, 0), { 46, 52, 86 }, { name = name })
 	Kit.gui(p, text, { 255, 240, 170 })
-	Kit.roof(folder, (base * CF.new(0, 0, 0.6)).X, 19.5, (base * CF.new(0, 0, 0.6)).Z, 24, 3, 5, Kit.shade(color, -0.2), math.atan2(x, z))
+	Kit.roof(
+		folder,
+		(base * CF.new(0, 0, 0.6)).X,
+		19.5,
+		(base * CF.new(0, 0, 0.6)).Z,
+		24,
+		3,
+		5,
+		Kit.shade(color, -0.2),
+		math.atan2(x, z)
+	)
 end
 
 function Boards.build(world: any)
@@ -42,7 +52,12 @@ function Boards.build(world: any)
 	-- bunting
 	local flags = { { 255, 204, 54 }, { 74, 150, 236 }, { 246, 118, 176 }, { 80, 200, 104 } }
 	for k = -4, 4 do
-		Kit.wedge(m, V3.new(0.3, 2.6, 2.2), CF.new(k * 4, 22.6, zone.Z0 + 1) * CF.Angles(math.pi, math.pi / 2, 0), flags[k % 4 + 1])
+		Kit.wedge(
+			m,
+			V3.new(0.3, 2.6, 2.2),
+			CF.new(k * 4, 22.6, zone.Z0 + 1) * CF.Angles(math.pi, math.pi / 2, 0),
+			flags[k % 4 + 1]
+		)
 	end
 end
 

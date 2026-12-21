@@ -47,11 +47,30 @@ local function build(folder: any, index: number)
 	-- local space: -Z looks at the plaza, +Z goes back into the stand, +X is the viewer's left
 	local base = CF.lookAt(V3.new(x, 0, z), V3.new(0, 0, 0))
 
-	local function box(parent: any, lx: number, ly: number, lz: number, sx: number, sy: number, sz: number, c: Kit.Color, o: Kit.Opts?): any
+	local function box(
+		parent: any,
+		lx: number,
+		ly: number,
+		lz: number,
+		sx: number,
+		sy: number,
+		sz: number,
+		c: Kit.Color,
+		o: Kit.Opts?
+	): any
 		return Kit.part(parent, V3.new(sx, sy, sz), base * CF.new(lx, ly, lz), c, o)
 	end
 
-	local pad = Kit.disc(m, x, 0.5, z, PAD_RADIUS, 0.6, { 250, 236, 190 }, { name = 'Pad', touch = true, query = true, shadow = false })
+	local pad = Kit.disc(
+		m,
+		x,
+		0.5,
+		z,
+		PAD_RADIUS,
+		0.6,
+		{ 250, 236, 190 },
+		{ name = 'Pad', touch = true, query = true, shadow = false }
+	)
 	pad.CanCollide = false
 	Kit.disc(m, x, 0.4, z, PAD_RADIUS + 1.4, 0.4, color, { name = 'Ring', trim = true, shadow = false })
 
@@ -79,10 +98,26 @@ local function build(folder: any, index: number)
 	-- side walls climb with the steps
 	for _, s in { -1, 1 } do
 		local sx = s * (width / 2 + 0.6)
-		Kit.wedge(stand, V3.new(1.2, height + 1.2, rows * DEPTH), base * CF.new(sx, height / 2 + 0.6, FRONT + rows * DEPTH / 2), color, { name = 'Side', trim = true, collide = true })
+		Kit.wedge(
+			stand,
+			V3.new(1.2, height + 1.2, rows * DEPTH),
+			base * CF.new(sx, height / 2 + 0.6, FRONT + rows * DEPTH / 2),
+			color,
+			{ name = 'Side', trim = true, collide = true }
+		)
 		box(stand, sx, (height + 11) / 2, back + 0.6, 1.4, height + 11, 1.4, { 250, 240, 220 }, { name = 'Pole' })
 	end
-	box(stand, 0, height / 2 + 0.5, back + 0.6, width, height + 1, 1.2, Kit.shade(color, -0.12), { name = 'Back', trim = true, collide = true })
+	box(
+		stand,
+		0,
+		height / 2 + 0.5,
+		back + 0.6,
+		width,
+		height + 1,
+		1.2,
+		Kit.shade(color, -0.12),
+		{ name = 'Back', trim = true, collide = true }
+	)
 
 	local signY = height + 8.6
 	box(m, 0, signY, back + 0.6, 24, 6, 0.8, color, { name = 'SignFrame', trim = true })

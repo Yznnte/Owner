@@ -17,6 +17,7 @@ export type View = {
 	Cash: number, Up: { [string]: number }, Zone: number, Museum: { [string]: Economy.Shelf }, Rebirths: number,
 	Best: number, BestPay: number, Delivered: number, Bonk: boolean, Income: number, Mult: number, Capacity: number,
 	Speed: number, Radius: number, DailyAt: number, Steps: { [string]: boolean }, Passes: { [string]: boolean },
+	Friends: number,
 }
 export type LootItem = {
 	I: number, K: string, V: string, X: number, Y: number, Z: number, FX: number?, FY: number?, FZ: number?, O: number?,

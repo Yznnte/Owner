@@ -1,7 +1,7 @@
 --!strict
 --[=[
     @class blueprint Settings
-    @description: Panel: one switch, whether friends can bonk you.
+    @description: Panel: one switch, whether towers can be bonked, and one for the music.
 ]=]
 
 local Kit = require(script.Parent.Kit)
@@ -10,6 +10,8 @@ local State = require(script.Parent.Parent.State)
 local Sound = require(script.Parent.Parent.Sound)
 
 local Settings = {}
+
+local musicOn = true
 
 local function build(body: ScrollingFrame, width: number)
 	local view = State.View
@@ -25,6 +27,18 @@ local function build(body: ScrollingFrame, width: number)
 		Position = UDim2.fromOffset(14, 44), Size = UDim2.new(1, -170, 0, 38), Font = Kit.Body,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
+	local music = Kit.card(body, { Position = UDim2.fromOffset(0, 98), Size = UDim2.fromOffset(width - 6, 74), BackgroundColor3 = Kit.Soft })
+	Kit.label(music, 'Music', 26, {
+		Position = UDim2.fromOffset(14, 20), Size = UDim2.new(1, -170, 0, 32), TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	Kit.textButton(music, if musicOn then Kit.Cash else Kit.Grey, if musicOn then 'ON' else 'OFF', 30, {
+		Position = UDim2.new(1, -134, 0.5, -28), Size = UDim2.fromOffset(120, 56),
+	}, function()
+		musicOn = not musicOn
+		Sound.play('Click')
+		Sound.music(musicOn)
+		Panels.refresh('Settings')
+	end)
 	local on = view.Bonk
 	Kit.textButton(row, if on then Kit.Cash else Kit.Grey, if on then 'ON' else 'OFF', 30, {
 		Position = UDim2.new(1, -134, 0.5, -28), Size = UDim2.fromOffset(120, 56),
@@ -37,9 +51,9 @@ local function build(body: ScrollingFrame, width: number)
 end
 
 local function stamp(): string
-	return tostring(State.View ~= nil and State.View.Bonk)
+	return tostring(State.View ~= nil and State.View.Bonk) .. tostring(musicOn)
 end
 
-Settings.def = { Name = 'Settings', Title = 'Settings', Color = Kit.Settings, Height = 180, Build = build, Stamp = stamp }
+Settings.def = { Name = 'Settings', Title = 'Settings', Color = Kit.Settings, Height = 270, Build = build, Stamp = stamp }
 
 return Settings

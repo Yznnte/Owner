@@ -14,6 +14,8 @@ local Carry = require(script.Parent.Carry)
 
 local Social = {}
 
+local pals: { [string]: boolean } = {} -- 'userId_userId' of friends who are both here
+
 local function distance(a: Session.Session, b: Session.Session): number
 	local ra, rb = Session.root(a), Session.root(b)
 	if not ra or not rb then
@@ -62,6 +64,35 @@ function Social.bonk(s: Session.Session, targetId: any)
 	Balance.kick(t.Sim, dx, dz, Config.Balance.Bonk, Session.load(t))
 	Session.sendAll('Bonk', s.Player.UserId, t.Player.UserId)
 	Session.send(t, 'Kick', dx, dz, Config.Balance.Bonk, s.Player.DisplayName)
+end
+
+--[=[ @public method meet: a new player: who here is a friend? Both sides get the bonus. Yields. ]=]
+function Social.meet(s: Session.Session)
+	for _, o in Session.All do
+		if o ~= s then
+			local ok, friends = pcall(function()
+				return s.Player:IsFriendsWithAsync(o.Player.UserId)
+			end)
+			if ok and friends and not s.Gone and not o.Gone then
+				s.Friends += 1
+				o.Friends += 1
+				o.Dirty, s.Dirty = true, true
+				pals[s.Player.UserId .. '_' .. o.Player.UserId] = true
+				Session.toast(o, 'Your friend ' .. s.Player.DisplayName .. ' is here! +10% cash', 'good')
+			end
+		end
+	end
+end
+
+function Social.part(s: Session.Session)
+	for id, o in Session.All do
+		local a, b = s.Player.UserId .. '_' .. id, id .. '_' .. s.Player.UserId
+		if pals[a] or pals[b] then
+			pals[a], pals[b] = nil, nil
+			o.Friends = math.max(0, o.Friends - 1)
+			o.Dirty = true
+		end
+	end
 end
 
 return Social

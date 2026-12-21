@@ -33,6 +33,7 @@ export type Session = {
 	Rider: number?, -- UserId on top of my tower
 	Riding: number?, -- UserId whose tower I sit on
 	NextBonk: number,
+	Friends: number, -- friends on this server
 	Dirty: boolean,
 	Gone: boolean,
 }
@@ -45,7 +46,7 @@ function Session.new(player: Player, profile: Economy.Profile, saves: boolean): 
 	local s: Session = {
 		Player = player, P = profile, Saves = saves, Passes = {}, Ready = false, Joined = os.clock(), Plot = 0,
 		Stack = {}, Sim = Balance.new(player.UserId % 100), NextPick = 0, Pos = nil, Budget = 60, Distrust = 0,
-		Rider = nil, Riding = nil, NextBonk = 0, Dirty = true, Gone = false,
+		Rider = nil, Riding = nil, NextBonk = 0, Friends = 0, Dirty = true, Gone = false,
 	}
 	Session.All[player.UserId] = s
 	return s
@@ -105,9 +106,9 @@ function Session.view(s: Session): { [string]: any }
 	local p = s.P
 	return {
 		Cash = p.Cash, Up = p.Up, Zone = p.Zone, Museum = p.Museum, Rebirths = p.Rebirths, Best = p.Best, BestPay = p.BestPay,
-		Delivered = p.Delivered, Bonk = p.Bonk, Income = Economy.income(p), Mult = Economy.multiplier(p),
+		Delivered = p.Delivered, Bonk = p.Bonk, Income = Economy.income(p, s.Friends), Mult = Economy.multiplier(p, s.Friends),
 		Capacity = Session.capacity(s), Speed = Session.speed(s), Radius = Economy.stat('Magnet', p.Up.Magnet or 0),
-		DailyAt = p.LastDaily + Config.Daily.Hours * 3600, Steps = p.Steps, Passes = s.Passes,
+		DailyAt = p.LastDaily + Config.Daily.Hours * 3600, Steps = p.Steps, Passes = s.Passes, Friends = s.Friends,
 	}
 end
 

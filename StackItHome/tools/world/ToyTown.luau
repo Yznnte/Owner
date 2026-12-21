@@ -26,7 +26,12 @@ local function block(m: any, x: number, y: number, z: number, s: number, color: 
 		-- a big letter A
 		local h = s * 0.5
 		for _, side in { -1, 1 } do
-			Kit.part(m, V3.new(s * 0.11, h, 0.3), f * CF.new(side * s * 0.11, 0, -s / 2 - 0.22) * CF.Angles(0, 0, side * math.rad(20)), color)
+			Kit.part(
+				m,
+				V3.new(s * 0.11, h, 0.3),
+				f * CF.new(side * s * 0.11, 0, -s / 2 - 0.22) * CF.Angles(0, 0, side * math.rad(20)),
+				color
+			)
 		end
 		Kit.part(m, V3.new(s * 0.24, s * 0.09, 0.3), f * CF.new(0, -s * 0.06, -s / 2 - 0.24), color)
 	end
@@ -73,7 +78,13 @@ end
 
 local function toyBall(m: any, x: number, z: number, d: number, a: Kit.Color, b: Kit.Color)
 	Kit.ball(m, x, d / 2, z, d, a, { shadow = d > 4 })
-	Kit.part(m, V3.new(d * 0.22, d * 1.01, d * 1.01), CF.new(x, d / 2, z) * CF.Angles(0, 0.5, 0), b, { shape = 'Cylinder' })
+	Kit.part(
+		m,
+		V3.new(d * 0.22, d * 1.01, d * 1.01),
+		CF.new(x, d / 2, z) * CF.Angles(0, 0.5, 0),
+		b,
+		{ shape = 'Cylinder' }
+	)
 end
 
 return function(m: any, z0: number, z1: number, rng: Kit.Rng)
@@ -93,7 +104,17 @@ return function(m: any, z0: number, z1: number, rng: Kit.Rng)
 	local colors = { { 120, 196, 250 }, { 100, 178, 246 } }
 	for k = 0, 9 do
 		for _, s in { -1, 1 } do
-			Kit.box(m, s * (27 + (k % 2) * 22), -0.01, z0 + 5 + k * 10, 10, 0.1, 10, colors[k % 2 + 1], { shadow = false })
+			Kit.box(
+				m,
+				s * (27 + (k % 2) * 22),
+				-0.01,
+				z0 + 5 + k * 10,
+				10,
+				0.1,
+				10,
+				colors[k % 2 + 1],
+				{ shadow = false }
+			)
 		end
 	end
 	for _, p in { { -54, 10 }, { 54, 26 }, { -54, 56 }, { 54, 86 } } do

@@ -15,6 +15,16 @@ local EDGE = Config.ZoneWidth / 2
 local HALF = Config.RoadWidth / 2
 local LEDGE = 46 -- how far the landmark islands reach beyond the fence
 
+-- the islands reach a little past their zone, but never over a pit
+local function overhang(z: number): number
+	for _, b in Config.Bridges do
+		if z == b.Z0 or z == b.Z1 then
+			return 0
+		end
+	end
+	return 4
+end
+
 Zones.Edge = EDGE
 Zones.Ledge = LEDGE
 
@@ -24,7 +34,16 @@ local function spot(parent: any, x: number, z: number, r: number, top: number, c
 end
 
 -- one island slab: the walkable top plus darker earth below
-function Zones.island(parent: any, x0: number, x1: number, z0: number, z1: number, color: Kit.Color, earth: Kit.Color, name: string)
+function Zones.island(
+	parent: any,
+	x0: number,
+	x1: number,
+	z0: number,
+	z1: number,
+	color: Kit.Color,
+	earth: Kit.Color,
+	name: string
+)
 	Kit.slab(parent, x0, x1, z0, z1, -4, 0, color, { name = name, collide = true, shadow = false })
 	Kit.slab(parent, x0 + 3, x1 - 3, z0 + 0.5, z1 - 0.5, -18, -4, earth, { shadow = false })
 end
@@ -39,9 +58,28 @@ function Zones.build(world: any, rng: Kit.Rng)
 		Kit.slab(m, -HALF, HALF, z0, z1, -4, 0, t.Road, { name = 'Road', collide = true, shadow = false })
 		for _, s in { -1, 1 } do
 			local a, b = s * HALF, s * EDGE
-			Kit.slab(m, math.min(a, b), math.max(a, b), z0, z1, -4, 0, t.Ground, { name = 'Floor', collide = true, shadow = false })
+			Kit.slab(
+				m,
+				math.min(a, b),
+				math.max(a, b),
+				z0,
+				z1,
+				-4,
+				0,
+				t.Ground,
+				{ name = 'Floor', collide = true, shadow = false }
+			)
 			-- landmark islands outside the fence
-			Zones.island(m, math.min(b, b + s * LEDGE), math.max(b, b + s * LEDGE), z0 - 4, z1 + 4, t.Ledge, t.Earth, 'Ledge')
+			Zones.island(
+				m,
+				math.min(b, b + s * LEDGE),
+				math.max(b, b + s * LEDGE),
+				z0 - overhang(z0),
+				z1 + overhang(z1),
+				t.Ledge,
+				t.Earth,
+				'Ledge'
+			)
 			-- curb along the road
 			Kit.slab(m, a - 0.8, a + 0.8, z0, z1, -0.08, 0.14, t.Curb, { shadow = false })
 			Kit.fence(m, s * EDGE, z0, s * EDGE, z1, t.Fence)
@@ -58,7 +96,14 @@ function Zones.build(world: any, rng: Kit.Rng)
 		for k = 1, 6 do
 			local s = if k % 2 == 0 then 1 else -1
 			local r = rng(4, 8)
-			spot(m, s * rng(HALF + r + 1, EDGE - r - 1), z0 + (k - 0.5) / 6 * (z1 - z0 - 18) + 9, r, 0.02 + (k % 4) * 0.02, t.Patch)
+			spot(
+				m,
+				s * rng(HALF + r + 1, EDGE - r - 1),
+				z0 + (k - 0.5) / 6 * (z1 - z0 - 18) + 9,
+				r,
+				0.02 + (k % 4) * 0.02,
+				t.Patch
+			)
 		end
 
 		t.Build(m, z0, z1, rng)

@@ -31,7 +31,16 @@ function Plaza.plotAngle(i: number): number
 	return -Config.PlotArc / 2 + (i - 1) * Config.PlotArc / (Config.Plots - 1)
 end
 
-local function flat(parent: any, x0: number, x1: number, z0: number, z1: number, top: number, color: Kit.Color, name: string?)
+local function flat(
+	parent: any,
+	x0: number,
+	x1: number,
+	z0: number,
+	z1: number,
+	top: number,
+	color: Kit.Color,
+	name: string?
+)
 	Kit.slab(parent, x0, x1, z0, z1, top - 0.1, top, color, { name = name, shadow = false })
 end
 
@@ -52,7 +61,8 @@ function Plaza.build(world: any, rng: Kit.Rng)
 	local zoneStart = Config.Zones[1].Z0
 
 	-- the island the hub stands on
-	local ground = Kit.slab(m, -190, 190, -190, zoneStart, -4, 0, GRASS, { name = 'Ground', collide = true, shadow = false })
+	local ground =
+		Kit.slab(m, -190, 190, -190, zoneStart, -4, 0, GRASS, { name = 'Ground', collide = true, shadow = false })
 	ground.CastShadow = false
 	Kit.slab(m, -184, 184, -184, zoneStart - 2, -16, -4, { 176, 128, 88 }, { shadow = false })
 	Kit.slab(m, -150, 150, -150, zoneStart - 8, -28, -16, { 146, 104, 76 }, { shadow = false })
@@ -67,7 +77,13 @@ function Plaza.build(world: any, rng: Kit.Rng)
 	for i = 0, 4 do
 		local x, z = polar(180 + i * 72, 8)
 		local y = 0.36 + i * 0.008
-		Kit.part(m, V3.new(4.6, 0.1, 15), CF.lookAt(V3.new(x, y, z), V3.new(0, y, 0)), { 255, 196, 60 }, { shadow = false })
+		Kit.part(
+			m,
+			V3.new(4.6, 0.1, 15),
+			CF.lookAt(V3.new(x, y, z), V3.new(0, y, 0)),
+			{ 255, 196, 60 },
+			{ shadow = false }
+		)
 	end
 	Kit.disc(m, 0, 0.45, 0, 5, 0.1, { 255, 224, 110 }, { shadow = false })
 
@@ -81,7 +97,13 @@ function Plaza.build(world: any, rng: Kit.Rng)
 	for i = 0, 2 do
 		local z = 44 + i * 10
 		for _, s in { -1, 1 } do
-			Kit.part(m, V3.new(2, 0.1, 8), CF.new(s * 2.6, 0.36, z) * CF.Angles(0, -s * math.rad(48), 0), { 255, 170, 60 }, { shadow = false })
+			Kit.part(
+				m,
+				V3.new(2, 0.1, 8),
+				CF.new(s * 2.6, 0.36, z) * CF.Angles(0, -s * math.rad(48), 0),
+				{ 255, 170, 60 },
+				{ shadow = false }
+			)
 		end
 	end
 
@@ -92,7 +114,13 @@ function Plaza.build(world: any, rng: Kit.Rng)
 		local x1, z1 = polar(deg, Config.PlotRadius - 8)
 		local y = 0.04
 		local mid = V3.new((x0 + x1) / 2, y, (z0 + z1) / 2)
-		Kit.part(m, V3.new(12, 0.1, (V3.new(x1 - x0, 0, z1 - z0)).Magnitude + 6), CF.lookAt(mid, V3.new(x1, y, z1)), PATH, { shadow = false })
+		Kit.part(
+			m,
+			V3.new(12, 0.1, (V3.new(x1 - x0, 0, z1 - z0)).Magnitude + 6),
+			CF.lookAt(mid, V3.new(x1, y, z1)),
+			PATH,
+			{ shadow = false }
+		)
 	end
 
 	-- lamps and flower tubs between the paths
@@ -116,7 +144,16 @@ function Plaza.build(world: any, rng: Kit.Rng)
 	-- grass patches
 	for i = 1, 14 do
 		local x, z = polar(rng(-105, 105), rng(84, 170))
-		Kit.disc(m, x, 0.02 + (i % 2) * 0.02, z, rng(4, 9), 0.1, Kit.shade(GRASS, if i % 2 == 0 then 0.1 else -0.05), { shadow = false })
+		Kit.disc(
+			m,
+			x,
+			0.02 + (i % 2) * 0.02,
+			z,
+			rng(4, 9),
+			0.1,
+			Kit.shade(GRASS, if i % 2 == 0 then 0.1 else -0.05),
+			{ shadow = false }
+		)
 	end
 
 	-- hedge border: an arc behind the plots, then straight to the first zone
@@ -139,7 +176,15 @@ function Plaza.build(world: any, rng: Kit.Rng)
 	end
 	for _, s in { -1, 1 } do
 		for i = 1, 3 do
-			Kit.tree(m, s * (edge + 8 + i * 33) + rng(-4, 4), zoneStart - 8 - rng(0, 8), rng(1.2, 1.8), { 74, 174, 80 }, nil, rng)
+			Kit.tree(
+				m,
+				s * (edge + 8 + i * 33) + rng(-4, 4),
+				zoneStart - 8 - rng(0, 8),
+				rng(1.2, 1.8),
+				{ 74, 174, 80 },
+				nil,
+				rng
+			)
 		end
 	end
 end

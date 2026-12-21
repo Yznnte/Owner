@@ -43,7 +43,7 @@ local function rocket(m: any, x: number, z: number)
 	end
 	for k = 0, 3 do
 		local turn = CF.new(x, 0, z) * CF.Angles(0, k * math.pi / 2 + math.pi / 4, 0)
-		Kit.wedge(r, V3.new(1.6, 16, 7), turn * CF.new(0, 13, -10) , RED, { shadow = true })
+		Kit.wedge(r, V3.new(1.6, 16, 7), turn * CF.new(0, 13, -10), RED, { shadow = true })
 		Kit.part(r, V3.new(1.8, 5, 3), turn * CF.new(0, 4.5, -12), DARK)
 	end
 end
@@ -77,7 +77,16 @@ local function earth(m: any, x: number, y: number, z: number, d: number)
 	local e = Kit.model(m, 'Earth')
 	Kit.ball(e, x, y, z, d, { 62, 140, 236 }, { shadow = false })
 	local r = d / 2
-	for _, p in { { -0.4, 0.35, 0.5 }, { -0.15, 0.1, 0.42 }, { 0.42, -0.2, 0.55 }, { 0.3, -0.5, 0.3 }, { 0.35, 0.55, 0.3 }, { -0.6, -0.3, 0.3 } } do
+	for _, p in
+		{
+			{ -0.4, 0.35, 0.5 },
+			{ -0.15, 0.1, 0.42 },
+			{ 0.42, -0.2, 0.55 },
+			{ 0.3, -0.5, 0.3 },
+			{ 0.35, 0.55, 0.3 },
+			{ -0.6, -0.3, 0.3 },
+		}
+	do
 		local dir = V3.new(p[1], p[2], -math.sqrt(math.max(0, 1 - p[1] * p[1] - p[2] * p[2])))
 		local pd = d * p[3]
 		local pos = V3.new(x, y, z) + dir * (r - pd / 2 + 1.2)
@@ -105,7 +114,13 @@ local function glowRock(m: any, x: number, z: number, h: number, color: Kit.Colo
 		local w = h * 0.26 * (0.6 + p[3] * 0.4)
 		local cf = CF.new(x + p[1], height / 2 - 0.3, z + p[2]) * CF.Angles(0, 0.6, p[4])
 		Kit.part(m, V3.new(w, height, w), cf, color, { mat = 'Neon' })
-		Kit.part(m, V3.new(w * 0.7, w * 0.7, w * 0.7), cf * CF.new(0, height / 2, 0) * CF.Angles(math.pi / 4, 0, math.pi / 4), Kit.shade(color, 0.35), { mat = 'Neon' })
+		Kit.part(
+			m,
+			V3.new(w * 0.7, w * 0.7, w * 0.7),
+			cf * CF.new(0, height / 2, 0) * CF.Angles(math.pi / 4, 0, math.pi / 4),
+			Kit.shade(color, 0.35),
+			{ mat = 'Neon' }
+		)
 	end
 end
 
@@ -141,6 +156,14 @@ return function(m: any, z0: number, z1: number, rng: Kit.Rng)
 	-- stars all around
 	for k = 1, 14 do
 		local s = if k % 2 == 0 then 1 else -1
-		Kit.ball(m, s * rng(70, 190), rng(30, 130), rng(z0, z1 + 120), rng(0.8, 2), { 255, 240, 160 }, { mat = 'Neon', shadow = false })
+		Kit.ball(
+			m,
+			s * rng(70, 190),
+			rng(30, 130),
+			rng(z0, z1 + 120),
+			rng(0.8, 2),
+			{ 255, 240, 160 },
+			{ mat = 'Neon', shadow = false }
+		)
 	end
 end

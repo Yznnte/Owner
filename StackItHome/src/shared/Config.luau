@@ -109,6 +109,7 @@ Config.Museum = {
 Config.Rebirth = { Cost = 150000000, Growth = 4, Bonus = 0.5, Balance = 2 }
 
 -- FRIENDS --------------------------------------------------------------------------------------
+Config.Friends = { Bonus = 0.1, Max = 3 } -- +10 % cash for every friend on the same server
 Config.Ride = { Reach = 12, Bonus = 0.25, Share = 0.25, MinStack = 3, Weight = 1 } -- Weight in items
 Config.Bonk = { Reach = 9, Cooldown = 3, Protect = 180, MinStack = 5 }
 

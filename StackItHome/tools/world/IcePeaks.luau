@@ -23,7 +23,12 @@ end
 local function crystal(m: any, x: number, z: number, h: number, lean: number)
 	local cf = CF.new(x, h * 0.4, z) * CF.Angles(lean, lean * 2.3, -lean)
 	Kit.part(m, V3.new(h * 0.26, h, h * 0.26), cf, ICE, { mat = 'Glass', transp = 0.15, shadow = false })
-	Kit.part(m, V3.new(h * 0.18, h * 0.18, h * 0.18), cf * CF.new(0, h / 2, 0) * CF.Angles(math.pi / 4, 0, math.pi / 4), SNOW)
+	Kit.part(
+		m,
+		V3.new(h * 0.18, h * 0.18, h * 0.18),
+		cf * CF.new(0, h / 2, 0) * CF.Angles(math.pi / 4, 0, math.pi / 4),
+		SNOW
+	)
 end
 
 local function pine(m: any, x: number, z: number, s: number)

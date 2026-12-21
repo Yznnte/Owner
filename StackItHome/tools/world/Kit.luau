@@ -32,7 +32,11 @@ export type Opts = {
 }
 
 function Kit.rgb(c: Color): any
-	return Color3.fromRGB(math.clamp(math.floor(c[1] + 0.5), 0, 255), math.clamp(math.floor(c[2] + 0.5), 0, 255), math.clamp(math.floor(c[3] + 0.5), 0, 255))
+	return Color3.fromRGB(
+		math.clamp(math.floor(c[1] + 0.5), 0, 255),
+		math.clamp(math.floor(c[2] + 0.5), 0, 255),
+		math.clamp(math.floor(c[3] + 0.5), 0, 255)
+	)
 end
 
 -- lighter (k > 0) or darker (k < 0)
@@ -77,12 +81,32 @@ function Kit.part(parent: any, size: any, cf: any, color: Color, o: Opts?): any
 	return p
 end
 
-function Kit.box(parent: any, x: number, y: number, z: number, sx: number, sy: number, sz: number, color: Color, o: Opts?): any
+function Kit.box(
+	parent: any,
+	x: number,
+	y: number,
+	z: number,
+	sx: number,
+	sy: number,
+	sz: number,
+	color: Color,
+	o: Opts?
+): any
 	return Kit.part(parent, Vector3.new(sx, sy, sz), CFrame.new(x, y, z), color, o)
 end
 
 -- box given by its ground rectangle and heights, handy for floors
-function Kit.slab(parent: any, x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, color: Color, o: Opts?): any
+function Kit.slab(
+	parent: any,
+	x0: number,
+	x1: number,
+	z0: number,
+	z1: number,
+	y0: number,
+	y1: number,
+	color: Color,
+	o: Opts?
+): any
 	return Kit.box(parent, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, color, o)
 end
 
@@ -93,7 +117,16 @@ local function copy(o: Opts?, shape: string): Opts
 end
 
 -- upright cylinder whose lowest point is at y
-function Kit.post(parent: any, x: number, y: number, z: number, diameter: number, height: number, color: Color, o: Opts?): any
+function Kit.post(
+	parent: any,
+	x: number,
+	y: number,
+	z: number,
+	diameter: number,
+	height: number,
+	color: Color,
+	o: Opts?
+): any
 	return Kit.part(
 		parent,
 		Vector3.new(height, diameter, diameter),
@@ -104,7 +137,16 @@ function Kit.post(parent: any, x: number, y: number, z: number, diameter: number
 end
 
 -- flat disc whose top is at yTop
-function Kit.disc(parent: any, x: number, yTop: number, z: number, radius: number, thick: number, color: Color, o: Opts?): any
+function Kit.disc(
+	parent: any,
+	x: number,
+	yTop: number,
+	z: number,
+	radius: number,
+	thick: number,
+	color: Color,
+	o: Opts?
+): any
 	return Kit.post(parent, x, yTop - thick, z, radius * 2, thick, color, o)
 end
 
@@ -126,14 +168,41 @@ function Kit.wedge(parent: any, size: any, cf: any, color: Color, o: Opts?): any
 end
 
 -- a ridge (two wedges back to back): base w x d centred at (x, y, z), ridge runs along X before yaw
-function Kit.roof(parent: any, x: number, y: number, z: number, w: number, h: number, d: number, color: Color, yaw: number?, o: Opts?)
+function Kit.roof(
+	parent: any,
+	x: number,
+	y: number,
+	z: number,
+	w: number,
+	h: number,
+	d: number,
+	color: Color,
+	yaw: number?,
+	o: Opts?
+)
 	local base = CFrame.new(x, y, z) * CFrame.Angles(0, yaw or 0, 0)
 	Kit.wedge(parent, Vector3.new(w, h, d / 2), base * CFrame.new(0, h / 2, -d / 4), color, o)
-	Kit.wedge(parent, Vector3.new(w, h, d / 2), base * CFrame.new(0, h / 2, d / 4) * CFrame.Angles(0, math.pi, 0), color, o)
+	Kit.wedge(
+		parent,
+		Vector3.new(w, h, d / 2),
+		base * CFrame.new(0, h / 2, d / 4) * CFrame.Angles(0, math.pi, 0),
+		color,
+		o
+	)
 end
 
 -- stepped cone made of discs, reads well from far away
-function Kit.cone(parent: any, x: number, y: number, z: number, radius: number, height: number, steps: number, color: Color, o: Opts?)
+function Kit.cone(
+	parent: any,
+	x: number,
+	y: number,
+	z: number,
+	radius: number,
+	height: number,
+	steps: number,
+	color: Color,
+	o: Opts?
+)
 	local h = height / steps
 	for i = 1, steps do
 		local r = radius * (1 - (i - 1) / steps)
@@ -192,7 +261,15 @@ function Kit.tree(parent: any, x: number, z: number, scale: number, leaf: Color,
 	local h = 4.5 * scale
 	Kit.post(m, x, 0, z, 1.5 * scale, h, trunk or { 150, 105, 70 })
 	Kit.ball(m, x, h + 1.8 * scale, z, 6 * scale, leaf, { shadow = true })
-	Kit.ball(m, x + rng(-1.8, 1.8) * scale, h + 3.8 * scale, z + rng(-1.5, 1.5) * scale, 4.4 * scale, Kit.shade(leaf, 0.14), { shadow = true })
+	Kit.ball(
+		m,
+		x + rng(-1.8, 1.8) * scale,
+		h + 3.8 * scale,
+		z + rng(-1.5, 1.5) * scale,
+		4.4 * scale,
+		Kit.shade(leaf, 0.14),
+		{ shadow = true }
+	)
 end
 
 function Kit.cloud(parent: any, x: number, y: number, z: number, s: number, rng: Rng)
@@ -202,6 +279,12 @@ function Kit.cloud(parent: any, x: number, y: number, z: number, s: number, rng:
 	Kit.ball(m, x, y, z, s, c, o)
 	Kit.ball(m, x + s * 0.55, y - s * 0.12, z + rng(-2, 2), s * 0.72, c, o)
 	Kit.ball(m, x - s * 0.55, y - s * 0.16, z + rng(-2, 2), s * 0.64, c, o)
+end
+
+-- the client turns parts with `Spin` around their pivot: put the pivot on the hub
+function Kit.spin(part: any, hub: any, speed: number)
+	part:SetAttribute('Spin', speed)
+	part.PivotOffset = CFrame.new(part.CFrame:PointToObjectSpace(hub))
 end
 
 -- SurfaceGui named Gui with one TextLabel named Label
