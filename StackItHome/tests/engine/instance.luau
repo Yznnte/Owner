@@ -1,4 +1,6 @@
 --!nocheck
+--!native
+--!optimize 2
 -- The Instance core: proxies with the members of the real API, parenting, destroying.
 local api = require('./api')
 local T = require('./types')
@@ -197,6 +199,24 @@ local function stub(class: string, key: string)
 	return f
 end
 
+-- per class and property: what a plain read needs, so that hot code does not search every time
+local fast = {}
+local function plain(class: string, key)
+	local t = fast[class]
+	if not t then
+		t = {}
+		fast[class] = t
+	end
+	local e = t[key]
+	if e == nil then
+		local m = api.member(class, key)
+		e = m ~= nil and m.kind == 'P' and m.mode ~= 'x' and string.byte(m.type) ~= 73
+			and Core.lookup(class, 'get', key) == nil
+		t[key] = e
+	end
+	return e
+end
+
 local function index(d, key)
 	local m = api.member(d.class, key)
 	if m then
@@ -279,6 +299,10 @@ function Core.create(class: string, ctx)
 	local mt = getmetatable(proxy)
 	T.TYPES[proxy] = 'Instance'
 	mt.__index = function(_, key)
+		local v = d.props[key]
+		if v ~= nil and plain(class, key) then
+			return v
+		end
 		return index(d, key)
 	end
 	mt.__newindex = function(_, key, value)

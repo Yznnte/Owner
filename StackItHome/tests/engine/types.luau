@@ -185,7 +185,7 @@ T.Random = Random
 -- TWEENINFO --------------------------------------------------------------------------------------
 T.TweenInfo = {}
 function T.TweenInfo.new(time, style, direction, repeats, reverses, delayTime)
-	if style ~= nil and typeof(style) ~= 'EnumItem' then
+	if style ~= nil and T.typeof(style) ~= 'EnumItem' then
 		error('TweenInfo.new: EasingStyle expected', 2)
 	end
 	return proxy('TweenInfo', strictIndex('TweenInfo', {

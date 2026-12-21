@@ -1,4 +1,6 @@
 --!nocheck
+--!native
+--!optimize 2
 -- Virtual clock, the task library and the one place where every error and warning ends up.
 local S = {}
 

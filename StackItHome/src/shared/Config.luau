@@ -18,7 +18,7 @@ Config.RoadWidth = 34
 export type Zone = { Name: string, Z0: number, Z1: number, Cost: number, Value: number, Spawn: number }
 Config.Zones = {
 	{ Name = 'Farm', Z0 = 80, Z1 = 180, Cost = 0, Value = 5, Spawn = 42 },
-	{ Name = 'Toy Town', Z0 = 230, Z1 = 330, Cost = 750, Value = 22, Spawn = 40 },
+	{ Name = 'Toy Town', Z0 = 230, Z1 = 330, Cost = 500, Value = 22, Spawn = 40 },
 	{ Name = 'Candy Land', Z0 = 380, Z1 = 480, Cost = 15000, Value = 110, Spawn = 40 },
 	{ Name = 'Ice Peaks', Z0 = 530, Z1 = 630, Cost = 400000, Value = 600, Spawn = 40 },
 	{ Name = 'Moon Base', Z0 = 680, Z1 = 780, Cost = 9000000, Value = 3500, Spawn = 40 },

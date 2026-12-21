@@ -119,8 +119,24 @@ function Loot.spawn(zone: number, luck: number, storm: boolean)
 	end
 end
 
---[=[ @public method nearest: the closest item inside `radius` that this player may take ]=]
-function Loot.nearest(x: number, z: number, radius: number, maxZone: number, userId: number): Drop?
+--[=[
+    @private method allowed
+    @description: loot that lies in a locked zone stays there; treasure a friend dropped or a storm brought may
+    come from one zone further. Spilled loot never overloads: the magnet would pull a fallen tower straight back
+    up and it would fall again.
+]=]
+local function allowed(d: Drop, zone: number, userId: number, full: boolean, now: number): boolean
+	if d.Home then
+		return d.Zone <= zone
+	end
+	if d.Owner and (full or (d.Owner ~= userId and now < d.OwnerUntil)) then
+		return false
+	end
+	return d.Zone <= zone + 1
+end
+
+--[=[ @public method nearest: the closest item inside `radius` this player may take; `full` = the tower is at its safe limit ]=]
+function Loot.nearest(x: number, z: number, radius: number, zone: number, userId: number, full: boolean): Drop?
 	local best: Drop?, bestD = nil, radius * radius
 	local now = os.clock()
 	for cx = math.floor((x - radius) / CELL), math.floor((x + radius) / CELL) do
@@ -129,7 +145,7 @@ function Loot.nearest(x: number, z: number, radius: number, maxZone: number, use
 			if cell then
 				for _, d in cell do
 					local dist = (d.X - x) ^ 2 + (d.Z - z) ^ 2
-					if dist < bestD and d.Zone <= maxZone and (d.Owner == nil or d.Owner == userId or now >= d.OwnerUntil) then
+					if dist < bestD and allowed(d, zone, userId, full, now) then
 						best, bestD = d, dist
 					end
 				end

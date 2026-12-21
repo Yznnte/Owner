@@ -1,4 +1,6 @@
 --!nocheck
+--!native
+--!optimize 2
 -- Methods every Instance has: searching, attributes, tags, signals, Clone, Destroy.
 local api = require('./api')
 local S = require('./scheduler')

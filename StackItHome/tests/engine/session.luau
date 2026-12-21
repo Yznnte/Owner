@@ -7,6 +7,7 @@ require('./methods')
 require('./world')
 local Services = require('./services')
 local C = require('./characters')
+require('./players')
 local Net = require('./net')
 local Store = require('./store')
 local Tween = require('./tween')
@@ -69,6 +70,7 @@ function Session.boot(root: string, options)
 	server.players = server.services.Players
 	local terrain = Core.create('Terrain', server)
 	Core.setParent(terrain, server.workspace)
+	server.workspace.props.Terrain = terrain.proxy
 	newCamera(server, server.workspace)
 
 	local src = root .. '/src'
@@ -81,7 +83,7 @@ function Session.boot(root: string, options)
 	C.ground = World.pits(src)
 
 	Loader.boot(server, server.services.ServerScriptService, 'Script')
-	return { server = server, clients = {}, root = root }
+	return { server = server, clients = {}, root = root, renderHz = options.renderHz or 60, renderTime = 0 }
 end
 
 local function new(class: string, ctx, name: string, parent)
@@ -194,6 +196,7 @@ local function camera(ctx)
 	if root then
 		local p = root.props.CFrame.Position
 		Core.set(cam, 'CFrame', CFrame.lookAt(p + Vector3.new(0, 10, -18), p))
+		Core.set(cam, 'Focus', CFrame.new(p))
 	end
 end
 
@@ -215,13 +218,19 @@ function Session.frame(session, dt: number)
 	S.now += dt
 	Net.step()
 	S.flush()
-	for _, ctx in table.clone(session.clients) do
-		camera(ctx)
-		for _, binding in table.clone(ctx.bindings) do
-			S.fire(ctx, binding.fn, dt)
+	-- rendering may run slower than the simulation (a slow phone; also much faster to test)
+	session.renderTime += dt
+	if session.renderTime >= 1 / session.renderHz - 1e-6 then
+		local rdt = session.renderTime
+		session.renderTime = 0
+		for _, ctx in table.clone(session.clients) do
+			camera(ctx)
+			for _, binding in table.clone(ctx.bindings) do
+				S.fire(ctx, binding.fn, rdt)
+			end
+			fire(ctx.services.RunService, 'PreRender', rdt)
+			fire(ctx.services.RunService, 'RenderStepped', rdt)
 		end
-		fire(ctx.services.RunService, 'PreRender', dt)
-		fire(ctx.services.RunService, 'RenderStepped', dt)
 	end
 	run(session, 'PreAnimation', dt)
 	run(session, 'Stepped', S.now, dt)

@@ -1,4 +1,6 @@
 --!nocheck
+--!native
+--!optimize 2
 -- Parts, models, attachments, camera and the workspace queries.
 local api = require('./api')
 local T = require('./types')
@@ -170,6 +172,9 @@ Core.def('PVInstance', {
 })
 
 Core.def('BasePart', {
+	init = function(d)
+		d.ext.basePart = true
+	end,
 	get = {
 		CFrame = cframeOf,
 		Position = function(d)
@@ -417,9 +422,16 @@ Core.def('Workspace', {
 				error('BulkMoveTo: the two arrays must have the same length', 2)
 			end
 			for i, p in parts do
-				local d = data(p, 'BasePart')
-				assert(api.isA(d.class, 'BasePart'), 'BulkMoveTo: BasePart expected')
-				setCFrame(d, cframes[i])
+				local d = DATA[p]
+				if not d or not d.ext.basePart then
+					error('BulkMoveTo: BasePart expected at index ' .. i, 2)
+				end
+				-- nothing to tell anybody: a client-made part that nobody listens to
+				if not (d.source or d.twins or d.propSignals or d.signals.Changed or d.name == 'HumanoidRootPart') then
+					d.props.CFrame = cframes[i]
+				else
+					setCFrame(d, cframes[i])
+				end
 			end
 		end,
 		GetPartBoundsInBox = function(self, cf, size, params)

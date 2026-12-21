@@ -11,6 +11,7 @@
 ]]
 local fs = require('@lune/fs')
 local process = require('@lune/process')
+local luau = require('@lune/luau')
 
 local S = require('@self/scheduler')
 local T = require('@self/types')
@@ -112,23 +113,29 @@ function Player:gui()
 	return self.client:FindFirstChild('PlayerGui')
 end
 
+-- a button's own words: its name, its text and the labels directly on it (not of a whole window)
 local function textOf(d)
 	local out = { d.name, d.props.Text or '' }
-	Core.walk(d, function(x)
-		table.insert(out, x.props.Text or '')
-	end)
+	for _, c in d.children do
+		if c.class ~= 'TextButton' then
+			Core.walk(c, function(x)
+				table.insert(out, x.props.Text or '')
+			end)
+		end
+	end
 	return table.concat(out, '\n')
 end
 
--- the first button that can be pressed and whose name or text contains `what` (plain, case ignored)
+-- the first button that can be pressed and whose words contain `what` (plain, case ignored); a button
+-- that says it itself wins over one that only contains such a label somewhere inside
 function Player:findButton(what: string)
 	local gui = DATA[self:gui()]
-	local found
+	local low = string.lower(what)
+	local found, size
 	Core.walk(gui, function(d)
-		if not found and string.find(string.lower(textOf(d)), string.lower(what), 1, true)
-			and not Gui.blocked(d.proxy, DATA[self.client])
-		then
-			found = d.proxy
+		local text = string.lower(textOf(d))
+		if string.find(text, low, 1, true) and not Gui.blocked(d.proxy, DATA[self.client]) and (not size or #text < size) then
+			found, size = d.proxy, #text
 		end
 	end)
 	return found
@@ -236,11 +243,27 @@ function engine.start(opts)
 	return engine
 end
 
+-- how often RenderStepped / BindToRenderStep run (default 60). 15 makes long runs much faster
+function engine.setRenderRate(hz: number)
+	session.renderHz = math.clamp(hz, 1, 60)
+end
+
 function engine.advance(seconds: number)
 	local frames = math.max(1, math.floor(seconds * HZ + 0.5))
 	for _ = 1, frames do
 		Session.frame(session, 1 / HZ)
 	end
+end
+
+-- run a snippet as a script of the server (player == nil) or of that player's client
+function engine.exec(player, source: string)
+	local ctx = player and player.ctx or session.server
+	local env = table.clone(Loader.globals(ctx))
+	env.require = function(target)
+		return Loader.require(ctx, target, nil)
+	end
+	local chunk = luau.load(source, { debugName = '=exec', environment = env, injectGlobals = true })
+	return chunk()
 end
 
 -- run code that yields (DataStore, WaitForChild ...) as a server thread and wait for it
@@ -258,12 +281,31 @@ function engine.run(fn, timeout: number?)
 	return table.unpack(result, 1, result.n)
 end
 
--- game:BindToClose, as when the server shuts down
-function engine.shutdown(seconds: number?)
+-- game:BindToClose, as when the server shuts down. Returns once every callback has returned (or after
+-- `limit` seconds, default 30 like Roblox): the seconds it took, and whether all of them returned
+function engine.shutdown(limit: number?): (number, boolean)
+	local open, t0 = 0, S.now
 	for _, fn in session.server.closing do
-		S.fire(session.server, fn)
+		open += 1
+		S.fire(session.server, function()
+			fn()
+			open -= 1
+		end)
 	end
-	engine.advance(seconds or 5)
+	while open > 0 and S.now - t0 < (limit or 30) do
+		engine.advance(1 / HZ)
+	end
+	return S.now - t0, open == 0
+end
+
+-- how long every DataStore request takes (default 0.05 s)
+function engine.setDataStoreLatency(seconds: number)
+	Store.LATENCY = seconds
+end
+
+function engine.befriend(userId: number, otherId: number)
+	Store.friends[userId .. '_' .. otherId] = true
+	Store.friends[otherId .. '_' .. userId] = true
 end
 
 function engine.time(): number

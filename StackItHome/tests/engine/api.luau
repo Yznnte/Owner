@@ -1,4 +1,6 @@
 --!nocheck
+--!native
+--!optimize 2
 -- Class, member and enum tables parsed from apidata.luau.
 local data = require('./apidata')
 
@@ -59,15 +61,19 @@ function api.member(class: string, key: string)
 	return m or nil
 end
 
+local chains = {}
 function api.isA(class: string, base: string): boolean
-	local at = api.classes[class]
-	while at do
-		if at.name == base then
-			return true
+	local chain = chains[class]
+	if not chain then
+		chain = {}
+		local at = api.classes[class]
+		while at do
+			chain[at.name] = true
+			at = at.super and api.classes[at.super]
 		end
-		at = at.super and api.classes[at.super]
+		chains[class] = chain
 	end
-	return false
+	return chain[base] == true
 end
 
 return api

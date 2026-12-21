@@ -169,10 +169,10 @@ local function update(s: Session.Session, dt: number)
 	end
 	local now = os.clock()
 	local radius = Economy.stat('Magnet', s.P.Up.Magnet or 0)
-	local maxZone = math.min(s.P.Zone + 1, #Config.Zones) -- a friend's spilled treasure from the next zone is fine
+	local capacity = math.floor(Session.capacity(s))
 	while now >= s.NextPick and #s.Stack < Config.MaxStack do
-		local d = Loot.nearest(pos.X, pos.Z, radius, maxZone, s.Player.UserId)
-		if not d or (d.Home and d.Zone > s.P.Zone) then
+		local d = Loot.nearest(pos.X, pos.Z, radius, s.P.Zone, s.Player.UserId, #s.Stack >= capacity)
+		if not d then
 			break
 		end
 		s.NextPick = math.max(s.NextPick + Config.PickupGap, now - 0.2)

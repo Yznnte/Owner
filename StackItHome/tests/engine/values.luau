@@ -1,4 +1,6 @@
 --!nocheck
+--!native
+--!optimize 2
 -- Property defaults (from the reflection database inside Lune) and type checks on writes.
 local api = require('./api')
 local T = require('./types')
@@ -16,6 +18,13 @@ local classDefaults = {}
 
 -- places where the database has no default or Studio differs
 local OVERRIDE = {
+	Humanoid = { Health = 100 },
+	Player = { CameraMaxZoomDistance = 400, CameraMinZoomDistance = 0.5 },
+	Lighting = { ClockTime = 14 },
+	UIListLayout = {
+		FillDirection = T.Enum.FillDirection.Vertical, HorizontalAlignment = T.Enum.HorizontalAlignment.Left,
+		VerticalAlignment = T.Enum.VerticalAlignment.Top,
+	},
 	Camera = { FieldOfView = 70, ViewportSize = roblox.Vector2.new(844, 390), CFrame = roblox.CFrame.new(0, 20, 20) },
 	ScreenGui = { Enabled = true, DisplayOrder = 0, ResetOnSpawn = true },
 	SurfaceGui = { Enabled = true },
@@ -28,7 +37,10 @@ local byType = {
 	ProtectedString = '',
 }
 
-function V.default(class: string, key: string, m)
+local NONE = {}
+local resolved = {} -- [class][key]
+
+local function compute(class: string, key: string, m)
 	local t = classDefaults[class]
 	if not t then
 		t = {}
@@ -77,6 +89,21 @@ function V.default(class: string, key: string, m)
 		return byType[string.sub(m.type, 2)]
 	end
 	return nil
+end
+
+function V.default(class: string, key: string, m)
+	local t = resolved[class]
+	if not t then
+		t = {}
+		resolved[class] = t
+	end
+	local v = t[key]
+	if v == nil then
+		v = compute(class, key, m)
+		t[key] = if v == nil then NONE else v
+		return v
+	end
+	return if v == NONE then nil else v
 end
 
 local CHECKED = {

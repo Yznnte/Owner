@@ -20,6 +20,8 @@ function Store.reset()
 	Store.passes = {} -- [userId][passId] = true
 	Store.prompts = {}
 	Store.products = {}
+	Store.friends = {} -- ['userId_userId'] = true
+	Store.LATENCY = 0.05
 end
 Store.reset()
 

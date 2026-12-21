@@ -1,4 +1,6 @@
 --!nocheck
+--!native
+--!optimize 2
 -- Parenting, replication from the server tree into each client tree, destroying and cloning.
 local api = require('./api')
 local S = require('./scheduler')

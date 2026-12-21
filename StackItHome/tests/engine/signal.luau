@@ -1,4 +1,6 @@
 --!nocheck
+--!native
+--!optimize 2
 -- RBXScriptSignal / RBXScriptConnection.
 local S = require('./scheduler')
 local T = require('./types')
