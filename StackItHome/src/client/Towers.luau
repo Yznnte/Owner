@@ -20,6 +20,7 @@ local Sound = require(script.Parent.Sound)
 
 local OTHERS_MAX = 40 -- items drawn on somebody else's head
 local SEE = 320 -- studs; farther away nothing is drawn
+local NEAR = 90 -- studs; towers farther away move less often, which nobody sees and phones like
 local FLY = 0.24 -- s from the ground onto the tower
 
 type Item = {
@@ -29,6 +30,7 @@ type Item = {
 type Tower = {
 	UserId: number, Items: { Item }, Height: number, Count: number, -- Count includes items not drawn
 	Sim: Balance.State, Top: CFrame?, Falling: number, HeadY: number,
+	Shown: boolean, Wait: number, -- in the world right now; seconds since the last pose
 }
 
 local Towers = {}
@@ -49,7 +51,7 @@ local function get(userId: number): Tower
 	end
 	local t: Tower = {
 		UserId = userId, Items = {}, Height = 0, Count = 0, Sim = Balance.new(userId % 100), Top = nil, Falling = 0,
-		HeadY = 2.1,
+		HeadY = 2.1, Shown = false, Wait = 0,
 	}
 	towers[userId] = t
 	return t
@@ -75,9 +77,24 @@ local function add(t: Tower, entry: State.Entry, from: Vector3?)
 			table.insert(offsets, offset)
 		end
 	end
-	model.Parent = folder
 	table.insert(t.Items, { Model = model, Parts = parts, Offsets = offsets, Height = def.Height, From = from, T = if from then 0 else 1 })
 	t.Height += def.Height
+end
+
+-- a tower is only in the world while it is being posed: models are born at the world's origin
+local function show(t: Tower, on: boolean)
+	if on ~= t.Shown then
+		t.Shown = on
+		if not on then
+			t.Top = nil
+		end
+	end
+	for _, item in t.Items do
+		local parent = if on then folder else nil
+		if item.Model.Parent ~= parent then
+			item.Model.Parent = parent
+		end
+	end
 end
 
 local function clear(t: Tower)
@@ -203,7 +220,7 @@ local function render(dt: number)
 			local char = player and player.Character
 			local root = char and char:FindFirstChild('HumanoidRootPart') :: BasePart?
 			if not root then
-				t.Top = nil
+				show(t, false)
 				continue
 			end
 			local own = userId == State.Me.UserId
@@ -212,8 +229,16 @@ local function render(dt: number)
 			else
 				simulateOther(t, root, dt)
 			end
-			if own or (root.Position - eye).Magnitude < SEE then
-				pose(t, root, (char :: Model):FindFirstChild('Head') :: BasePart?, dt)
+			local far = if own then 0 else (root.Position - eye).Magnitude
+			if far >= SEE then
+				show(t, false)
+				continue
+			end
+			t.Wait += dt
+			if far < NEAR or t.Wait >= far / NEAR / 45 or not t.Shown then
+				pose(t, root, (char :: Model):FindFirstChild('Head') :: BasePart?, t.Wait)
+				t.Wait = 0
+				show(t, true)
 			end
 		end
 	end

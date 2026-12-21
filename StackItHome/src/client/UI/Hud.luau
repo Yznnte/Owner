@@ -12,6 +12,7 @@ local Config = require(ReplicatedStorage:WaitForChild('Stack', 30).Config)
 local Kit = require(script.Parent.Kit)
 local State = require(script.Parent.Parent.State)
 local Progress = require(script.Parent.Progress)
+local Sound = require(script.Parent.Parent.Sound)
 local Towers = require(script.Parent.Parent.Towers)
 
 local Hud = {}
@@ -76,6 +77,18 @@ function Hud.start(ctx: Kit.Ctx)
 	State.on('Sync', friends)
 	Progress.onChange(friends)
 
+	local steady = Kit.label(root, 'WHOA! Walk straight!', 34, {
+		Name = 'Steady', AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.64),
+		Size = UDim2.fromOffset(340, 44), TextColor3 = Kit.Yellow, Visible = false,
+	}, 3)
+	State.on('LeanWarn', function(on: boolean)
+		steady.Visible = on
+		if on then
+			Kit.pop(steady, 0.6)
+			Sound.play('Whoosh', 0.7)
+		end
+	end)
+
 	local shown, target, lastText, lastCount = 0, 0, '', 0
 	local synced = false
 
@@ -96,7 +109,7 @@ function Hud.start(ctx: Kit.Ctx)
 	State.on('Sync', read)
 	State.on('Cash', function()
 		local view = State.View
-		if view and view.Cash > target then
+		if view and view.Cash - target > view.Income * 1.6 + 1 then -- a real pay-out, not the museum's tick
 			Kit.pop(cashCard, 1.06)
 		end
 		read()

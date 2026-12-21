@@ -150,6 +150,11 @@ local function update(s: Session.Session, dt: number)
 	if load > 0 and old then
 		local pace = Balance.pace(Session.speed(s)) / dt
 		local vx, vz = (pos.X - old.X) * pace, (pos.Z - old.Z) * pace
+		-- after a lag spike the position jumps: nobody runs that fast, so it must not throw the tower
+		local v, top = math.sqrt(vx * vx + vz * vz), Config.Balance.Speed * 1.25
+		if v > top then
+			vx, vz = vx / v * top, vz / v * top
+		end
 		if Balance.step(s.Sim, dt, vx, vz, load, pos.X, pos.Z, Config.Balance.ServerLimit) then
 			Carry.topple(s, s.Sim.x, s.Sim.z)
 			return

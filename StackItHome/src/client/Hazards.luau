@@ -141,12 +141,26 @@ local function move(now: number, at: Vector3)
 	end
 end
 
+local locked: { BasePart } = {}
+
+-- a locked gate only stops you on the way in: whoever rode in on a friend's tower can walk home again
+local function doors()
+	local char = State.Me.Character
+	local root = char and char:FindFirstChild('HumanoidRootPart') :: BasePart?
+	if root then
+		for _, door in locked do
+			door.CanCollide = root.Position.Z < door.Position.Z
+		end
+	end
+end
+
 local function gates(world: Instance)
 	local list = world:FindFirstChild('Gates')
 	local view = State.View
 	if not list or not view then
 		return
 	end
+	table.clear(locked)
 	for zone = 2, #Config.Zones do
 		local gate = list:FindFirstChild('Gate' .. zone)
 		if not gate then
@@ -161,7 +175,11 @@ local function gates(world: Instance)
 				door:SetAttribute('Shut', shut)
 			end
 			door.Transparency = if open then 1 else shut :: number
-			door.CanCollide = not open
+			if open then
+				door.CanCollide = false
+			else
+				table.insert(locked, door)
+			end
 		end
 		local board = gate:FindFirstChild('Board')
 		local gui = board and board:FindFirstChild('Gui')
@@ -197,6 +215,7 @@ function Hazards.start()
 			if camera then
 				move(os.clock(), camera.Focus.Position)
 			end
+			doors()
 		end)
 		while world.Parent do
 			gates(world) -- polled: cheap, and covers parts that stream in late

@@ -68,12 +68,14 @@ end
 
 --[=[ @public method meet: a new player: who here is a friend? Both sides get the bonus. Yields. ]=]
 function Social.meet(s: Session.Session)
-	for _, o in Session.All do
+	for _, o in table.clone(Session.All) do
 		if o ~= s then
 			local ok, friends = pcall(function()
 				return s.Player:IsFriendsWithAsync(o.Player.UserId)
 			end)
-			if ok and friends and not s.Gone and not o.Gone then
+			-- the question took a moment: the other side may have counted this pair already
+			local known = pals[s.Player.UserId .. '_' .. o.Player.UserId] or pals[o.Player.UserId .. '_' .. s.Player.UserId]
+			if ok and friends and not known and not s.Gone and not o.Gone then
 				s.Friends += 1
 				o.Friends += 1
 				o.Dirty, s.Dirty = true, true

@@ -18,6 +18,7 @@ local Sound = require(script.Parent.Parent.Sound)
 local Rebirth = {}
 
 local asking = false
+local savings: TextLabel? = nil -- 'You have ...': updated in place, a redraw would eat a tap
 
 local function column(parent: Instance, order: number, width: number, title: string, color: Color3, text: string)
 	local c = Kit.card(parent, { LayoutOrder = order, Size = UDim2.fromOffset(width, 156), BackgroundColor3 = Kit.Soft })
@@ -47,7 +48,10 @@ local function build(body: ScrollingFrame, width: number)
 	column(row, 3, each, 'You get', Kit.Cash, `+{bonus}% cash forever\n+{Config.Rebirth.Balance} balance forever\nNew stand colour`)
 
 	local foot = Kit.frame(body, { LayoutOrder = 2, Size = UDim2.fromOffset(inner, 100) })
-	if asking and can then
+	savings = nil
+	if #State.myStack() > 0 then
+		Kit.label(foot, 'Bring your loot home first!', 26, { Size = UDim2.new(1, 0, 0, 90) })
+	elseif asking and can then
 		Kit.label(foot, 'Really start again?', 26, { Size = UDim2.new(1, 0, 0, 34) })
 		Kit.textButton(foot, Kit.Grey, 'No, go back', 24, {
 			Position = UDim2.new(0, 0, 0, 40), Size = UDim2.new(0.5, -8, 0, 56),
@@ -64,7 +68,7 @@ local function build(body: ScrollingFrame, width: number)
 			Panels.close()
 		end)
 	else
-		Kit.label(foot, if can then 'You are ready!' else `You have {Kit.money(view.Cash)} of {Kit.money(cost)}`, 19, {
+		savings = Kit.label(foot, if can then 'You are ready!' else `You have {Kit.money(view.Cash)} of {Kit.money(cost)}`, 19, {
 			Size = UDim2.new(1, 0, 0, 34), Font = Kit.Body, TextColor3 = if can then Kit.Cash else Kit.Grey,
 		})
 		Kit.textButton(foot, if can then Kit.Rebirth else Kit.Grey, 'Rebirth ' .. Kit.money(cost), 28, {
@@ -89,6 +93,13 @@ Panels.onChange(function()
 end)
 State.on('Cash', function()
 	Panels.refresh('Rebirth')
+	local view, label = State.View, savings
+	if view and label and label.Parent and Panels.current() == 'Rebirth' then
+		local cost = Economy.rebirthCost(view.Rebirths)
+		if view.Cash < cost then
+			label.Text = `You have {Kit.money(view.Cash)} of {Kit.money(cost)}`
+		end
+	end
 end)
 
 local function stamp(): string
@@ -98,7 +109,7 @@ local function stamp(): string
 	end
 	local cost = Economy.rebirthCost(view.Rebirths)
 	local can = view.Cash >= cost
-	return `{view.Rebirths} {can} {asking} {if can then '' else Kit.money(view.Cash)}`
+	return `{view.Rebirths} {can} {asking} {#State.myStack() > 0}`
 end
 
 Rebirth.def = { Name = 'Rebirth', Title = 'Rebirth', Color = Kit.Rebirth, Height = 350, Build = build, Stamp = stamp }

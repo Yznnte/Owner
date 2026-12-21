@@ -14,7 +14,7 @@ fusion, combat, story, third-party characters.
 - **No module over 500 lines.** Split instead.
 - Everything a player reads is simple English (Roblox translates), few words, readable for an 8-year-old.
 - Never `WaitForChild` without a timeout. Never trust the client: positions, prices, stacks are checked on the server.
-- No asset ids except `rbxasset://` built-ins (shipped with the client). No free models, no HttpService.
+- No asset ids except `rbxasset://` built-ins and official Roblox/APM sounds in `Sound.luau`. No free models, no HttpService.
 - Phone first: one thumb, big buttons, nothing important under the thumbstick (bottom left) or jump button (bottom right).
 - Pure modules (`Config`, `Balance`, `Economy`, `Items`) use no Roblox service, only `require('./X')`.
 - Read `src/shared/*.luau` first; all numbers come from `Config`, never hard-code them a second time.

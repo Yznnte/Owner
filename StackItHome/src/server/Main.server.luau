@@ -31,8 +31,15 @@ PhysicsService:RegisterCollisionGroup('Players')
 PhysicsService:CollisionGroupSetCollidable('Players', 'Players', false)
 
 -- WHAT CLIENTS MAY ASK FOR -------------------------------------------------------------------------
+local early: { [Player]: boolean } = {} -- asked for the world before the save and the passes were loaded
+local loaded: { [Player]: boolean } = {}
+
 local function ready(s: Session.Session)
 	if s.Ready then
+		return
+	end
+	if not loaded[s.Player] then
+		early[s.Player] = true
 		return
 	end
 	s.Ready = true
@@ -95,6 +102,9 @@ local calls: { [Player]: { At: number, N: number } } = {}
 Net.ToServer.OnServerEvent:Connect(function(player: Player, kind: any, ...)
 	local s = Session.get(player)
 	local action = if type(kind) == 'string' then actions[kind] else nil
+	if not s and kind == 'Ready' and player.Parent == Players then
+		early[player] = true -- the client asks only once; join answers when the save is here
+	end
 	if not s or not action then
 		return
 	end
@@ -129,7 +139,14 @@ local function character(s: Session.Session, char: Model)
 	hum.Died:Connect(function()
 		Carry.lost(s)
 	end)
-	task.defer(Plots.home, s) -- after Roblox has put the character on its own spawn point
+	-- Roblox puts the character on its own spawn point around now; make sure ours comes last
+	task.wait()
+	Plots.home(s)
+	task.wait(0.2)
+	local at = Plots.SpawnAt[s.Plot]
+	if at and root.Parent and ((root :: BasePart).Position - at.Position).Magnitude > 40 then
+		Plots.home(s)
+	end
 end
 
 local function leaderstats(s: Session.Session)
@@ -165,6 +182,13 @@ local function join(player: Player)
 		task.spawn(character, s, player.Character)
 	end
 	Shop.loadPasses(s)
+	if s.Gone then
+		return
+	end
+	loaded[player] = true
+	if early[player] then
+		ready(s)
+	end
 	Plots.announce(s.Plot)
 	task.spawn(Social.meet, s)
 	if not saves and not RunService:IsStudio() then
@@ -172,8 +196,10 @@ local function join(player: Player)
 	end
 end
 
+local saving = 0 -- last saves under way; the server may not close before they are done
+
 local function leave(player: Player)
-	calls[player] = nil
+	calls[player], early[player], loaded[player] = nil, nil, nil
 	local s = Session.get(player)
 	if not s or s.Gone then
 		return
@@ -183,9 +209,17 @@ local function leave(player: Player)
 	Session.All[player.UserId] = nil
 	Social.part(s)
 	Plots.free(s)
+	for _, o in Session.All do -- somebody who found the server full moves in
+		if o.Plot == 0 and Plots.claim(o) then
+			Plots.home(o)
+			break
+		end
+	end
 	if s.Saves then
 		s.P.LastSeen = os.time()
+		saving += 1
 		Data.save(player.UserId, s.P, true)
+		saving -= 1
 	end
 end
 
@@ -201,16 +235,11 @@ for _, p in Players:GetPlayers() do
 end
 
 game:BindToClose(function()
-	local open = 0
-	for _, s in Session.All do
-		open += 1
-		task.spawn(function()
-			leave(s.Player)
-			open -= 1
-		end)
+	for _, s in table.clone(Session.All) do
+		task.spawn(leave, s.Player)
 	end
 	local t0 = os.clock()
-	while open > 0 and os.clock() - t0 < 25 do
+	while saving > 0 and os.clock() - t0 < 25 do
 		task.wait(0.1)
 	end
 end)
@@ -256,7 +285,9 @@ RunService.Heartbeat:Connect(function(dt)
 				task.delay(i * 0.5, function()
 					if not s.Gone then
 						s.P.LastSeen = os.time()
-						Data.save(id, s.P, false)
+						Data.save(id, s.P, false, function()
+							return not s.Gone
+						end)
 					end
 				end)
 			end

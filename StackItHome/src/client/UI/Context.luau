@@ -148,7 +148,9 @@ function Context.start(ctx: Kit.Ctx)
 			local friend = nearest(me, Config.Ride.Reach, Config.Ride.MinStack, function(other)
 				return not isRidden(other.UserId) and not State.Riders[other.UserId]
 			end)
-			rideTarget = friend and friend.UserId
+			-- only with empty hands and nobody on your own head
+			local free = #State.myStack() == 0 and not isRidden(State.Me.UserId)
+			rideTarget = if free and friend then friend.UserId else nil
 			-- nobody can be bonked at home; the server may mark protected players with CanBonk = false
 			if view.Bonk and me.Z > Config.SafeZ and os.clock() - bonkedAt > Config.Bonk.Cooldown then
 				local victim = nearest(me, Config.Bonk.Reach, Config.Bonk.MinStack, function(other, at)

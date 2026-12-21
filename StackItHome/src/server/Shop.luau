@@ -52,7 +52,11 @@ function Shop.unlock(s: Session.Session, zone: any)
 end
 
 function Shop.rebirth(s: Session.Session)
-	if #s.Stack > 0 or not Economy.rebirth(s.P) then
+	if #s.Stack > 0 or s.Riding then
+		Session.toast(s, 'Bring your loot home first!', 'bad')
+		return
+	end
+	if not Economy.rebirth(s.P) then
 		return
 	end
 	s.Dirty = true

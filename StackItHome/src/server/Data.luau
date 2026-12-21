@@ -97,13 +97,32 @@ function Data.load(userId: number, stillHere: () -> boolean): (Economy.Profile, 
 	return Economy.newProfile(), false
 end
 
---[=[ @public method save: writes the profile; `release` gives the lock back. Returns success ]=]
-function Data.save(userId: number, profile: Economy.Profile, release: boolean): boolean
+local busy: { [number]: boolean } = {} -- one save per player at a time, so an old one never lands last
+
+--[=[
+    @public method save
+    @description: writes the profile; `release` gives the lock back. `wanted` is asked before every try:
+    an autosave that is still retrying must not take the lock again after the player has left. Returns success.
+]=]
+function Data.save(userId: number, profile: Economy.Profile, release: boolean, wanted: (() -> boolean)?): boolean
 	local ds = store
 	if not ds then
 		return false
 	end
+	while busy[userId] do
+		task.wait(0.05)
+	end
+	busy[userId] = true
+	local done = Data.write(ds, userId, profile, release, wanted)
+	busy[userId] = nil
+	return done
+end
+
+function Data.write(ds: DataStore, userId: number, profile: Economy.Profile, release: boolean, wanted: (() -> boolean)?): boolean
 	for try = 1, 3 do
+		if wanted and not wanted() then
+			return false
+		end
 		local lost = false
 		local ok, err = pcall(function()
 			ds:UpdateAsync(key(userId), function(old: any)
