@@ -1,0 +1,25 @@
+{
+  "name": "StackItHome",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Stack": { "$path": "src/shared" } },
+    "ServerScriptService": { "Stack": { "$path": "src/server" } },
+    "ServerStorage": { "Documentation": { "$path": "docs/studio" } },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "Stack": { "$path": "src/client" } },
+      "$properties": { "CameraMaxZoomDistance": 40, "CharacterWalkSpeed": 24, "EnableMouseLockOption": false }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false, "FallenPartsDestroyHeight": -200, "Gravity": 196.2 }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 14, "GeographicLatitude": 25, "Brightness": 2.6, "EnvironmentDiffuseScale": 0.6, "EnvironmentSpecularScale": 0.4,
+        "Ambient": [0.52, 0.55, 0.62], "OutdoorAmbient": [0.56, 0.6, 0.68], "GlobalShadows": true, "ShadowSoftness": 0.25
+      },
+      "Sky": { "$className": "Atmosphere", "$properties": { "Density": 0.22, "Offset": 0.1, "Color": [0.78, 0.89, 1], "Decay": [0.6, 0.78, 1], "Glare": 0, "Haze": 0.6 } },
+      "Colors": { "$className": "ColorCorrectionEffect", "$properties": { "Saturation": 0.12, "Contrast": 0.05, "Brightness": 0.02 } },
+      "Bloom": { "$className": "BloomEffect", "$properties": { "Intensity": 0.35, "Size": 20, "Threshold": 1.6 } }
+    }
+  }
+}
